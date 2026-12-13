@@ -1,5 +1,5 @@
 const maxGridItems = 200;
-const solverUrl = "https://unpkg.com/cp-sat-wasm@2.2.1";
+const solverUrl = "https://unpkg.com/or-tools-wasm@2.2.1/cp-sat";
 
 // The same module runs in the book and in its dedicated solver worker.
 function initPage() {
