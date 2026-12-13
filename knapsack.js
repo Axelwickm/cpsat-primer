@@ -76,15 +76,8 @@ model.maximize(accumulatedValue);
 const solver = new CpSolver();
 await solver.solve(model);
 
-const status = solver.statusName();
-if (status === "OPTIMAL" || status === "FEASIBLE") {
-    const selected = xs.flatMap((x, i) => solver.value(x) ? [i] : []);
-    console.log(status === "OPTIMAL" ? "Optimal selection:" : "Feasible selection:", selected);
-    console.log("Total packed value:", solver.objectiveValue.toFixed(1));
-} else {
-    console.log("Solver status:", status);
-}
-console.log("Solve time:", solver.wallTime.toFixed(3), "seconds");`;
+console.log("Optimal selection:", xs.flatMap((x, i) => solver.value(x) ? [i] : []));
+console.log("Total packed value:", solver.objectiveValue.toFixed(1));`;
 
     editor.value = source;
     panel.before(python);
@@ -463,7 +456,7 @@ function initWorker() {
                 const solved = status === "OPTIMAL" || status === "FEASIBLE";
                 const selection = solved && Array.isArray(xs) && xs.length === weights.length
                     ? xs.flatMap((x, i) => solver.value(x) ? [i] : []) : null;
-                return { weights, values, capacity, selection, status };
+                return { weights, values, capacity, selection, status, wallTime: solved ? solver.wallTime : null };
             }`,
         ], { type: "text/javascript" });
         const url = URL.createObjectURL(module);
@@ -472,7 +465,11 @@ function initWorker() {
             const program = await import(url);
             const result = { type: "result", message: lines.join("\n") || "Finished without output." };
             try {
-                postMessage({ ...result, instance: program.readPacking() });
+                const instance = program.readPacking();
+                if (Number.isFinite(instance.wallTime)) {
+                    result.message += `\nSolve time: ${instance.wallTime.toFixed(3)} seconds`;
+                }
+                postMessage({ ...result, instance });
             } catch {
                 postMessage(result);
             }
