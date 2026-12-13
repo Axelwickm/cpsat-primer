@@ -1,0 +1,1545 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <meta name="robots" content="noindex, nofollow">
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Coding Patterns - The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-8ef3ddfa.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-7587a4b2.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/edit/main/chapters/./coding_patterns.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- This file was generated by the `.scripts/build.py` script. Do not edit it manually. -->
+<!-- EDIT THIS PART VIA coding_patterns.md -->
+<h1 id="part-2-advanced-topics"><a class="header" href="#part-2-advanced-topics">Part 2: Advanced Topics</a></h1>
+<p><a name="06-coding-patterns"></a></p>
+<h2 id="coding-patterns-for-optimization-problems"><a class="header" href="#coding-patterns-for-optimization-problems">Coding Patterns for Optimization Problems</a></h2>
+<!-- START_SKIP_FOR_README -->
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/logo_4.webp" alt="Cover Image Patterns"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/logo_4.webp" alt="Cover Image Patterns"></span></label></p>
+<!-- STOP_SKIP_FOR_README -->
+<p>In this chapter, we will explore various coding patterns that help you structure
+your implementations for optimization problems using CP-SAT. These patterns
+become especially useful when working on complex problems that need to be solved
+continuously and potentially under changing requirements. While we specifically
+focus on CP-SAT’s Python API, many patterns can be adapted to other solvers and
+languages.</p>
+<p>In many cases, specifying the model and solving it is sufficient without the
+need for careful structuring. However, there are situations where your models
+are complex and require frequent iteration, either for performance reasons or
+due to changing requirements. In such cases, it is crucial to have a good
+structure in place to ensure that you can easily modify and extend your code
+without breaking it, as well as to facilitate testing and comprehension. Imagine
+you have a complex model and need to adapt a constraint due to new requirements.
+If your code is not modular and your test suite is only able to test the entire
+model, this small change will force you to rewrite all your tests. After a few
+iterations, you might end up skipping the tests altogether, which is a dangerous
+path to follow.</p>
+<p>Another common issue in complex optimization models is the risk of forgetting to
+add some trivial constraints to interlink auxiliary variables, which can render
+parts of the model dysfunctional. If the dysfunctional part concerns
+feasibility, you might still notice it if you have separately checked the
+feasibility of the solution. However, if it involves the objective, such as
+penalizing certain combinations, you may not easily notice that your solution is
+suboptimal, as the penalties are not applied. Furthermore, implementing complex
+constraints can be challenging, and a modular structure allows you to test these
+constraints separately to ensure they work as intended. Test-driven development
+(TDD) is an effective approach for implementing complex constraints quickly and
+reliably.</p>
+<p>The field of optimization is highly heterogeneous, and the percentage of
+optimizers with a professional software engineering background seems
+surprisingly low. Much of the optimization work is done by mathematicians,
+physicists, and engineers who have deep expertise in their fields but limited
+experience in software engineering. They are usually highly skilled and can
+create excellent models, but their code is often not very maintainable and does
+not follow software engineering best practices. Many problems are similar enough
+that minimal explanation or structure is deemed sufficient—much like creating
+plots by copying, pasting, and adjusting a familiar template. While this
+approach may not be very readable, it is familiar enough for most people in the
+field to understand. Additionally, it is typical for mathematicians to first
+document the model and then implement it. From a software engineering
+perspective, this workflow resembles the waterfall model, which lacks agility.</p>
+<p>There appears to be a lack of literature on agile software development in
+optimization, which this chapter seeks to address by presenting some patterns I
+have found useful in my work. I asked a few senior colleagues in the field, and
+unfortunately, they could not provide any useful resources either or did not
+even see the need for such resources. For many use cases, the simple approach is
+indeed sufficient. However, I have found that these patterns make my agile,
+test-driven workflow much easier, faster, and more enjoyable. Note that this
+chapter is largely based on my personal experience due to the limited
+availability of references. I would be happy to hear about your experiences and
+the patterns you have found useful in your work.</p>
+<p>In the following sections, we will start with the basic function-based pattern
+and then introduce further concepts and patterns that I have found valuable. We
+will work on simple examples where the benefits of these patterns may not be
+immediately apparent, but I hope you will see their potential in more complex
+problems. The alternative would have been to provide complex examples, which
+might have distracted from the patterns themselves.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>The following patterns focus on details specific to computational
+optimization. However, many optimization engineers come from mathematics or
+physics backgrounds and may not have professional Python or software
+engineering experience. If you are among them, I recommend familiarizing
+yourself in especially with
+<a href="https://docs.python.org/3/tutorial/datastructures.html">basic data structures and their <em>comprehensions</em></a>
+and elegant loops using
+<a href="https://docs.python.org/3/library/itertools.html">itertools</a>. These tools
+allow you to express your mathematical ideas in Python more elegantly in
+general, and they are especially useful for optimization problems.
+Additionally, there are excellent tools to automatically format, check, and
+improve your code, such as <a href="https://docs.astral.sh/ruff/tutorial/">ruff</a>.
+Regularly running <code>ruff check --fix</code> and <code>ruff format</code> can enhance your code
+quality with minimal effort. Optimally, you will integrate it via a
+<a href="https://pre-commit.com/">pre-commit hook</a>.
+For getting started with implementing optimization models in general, I highly
+recommend the blog post
+<a href="https://www.gurobi.com/resources/blog/optimization-modeling-the-art-of-not-making-it-an-art">The Art Of Not Making It An Art</a>.
+It excellently summarizes the fundamental principles of successfully managing
+an optimization project, independent of the concrete language or solver.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="simple-function"><a class="header" href="#simple-function">Simple Function</a></h3>
+<p>For straightforward optimization problems, encapsulating the model creation and
+solving within a single function is a practical approach. This method is best
+suited for simpler cases due to its straightforward nature but lacks flexibility
+for more complex scenarios. Parameters such as the time limit and optimality
+tolerance can be customized via keyword arguments with default values.</p>
+<p>The following Python function demonstrates solving a simple knapsack problem
+using CP-SAT. To recap, in the knapsack problem, we select items - each with a
+specific weight and value - to maximize total value without exceeding a
+predefined weight limit. Given its simplicity, involving only one constraint,
+the knapsack problem serves as an ideal model for introductory examples.</p>
+<pre><code class="language-python">from ortools.sat.python import cp_model
+from typing import List
+
+
+def solve_knapsack(
+    weights: List[int],
+    values: List[int],
+    capacity: int,
+    *,
+    time_limit: int = 900,
+    opt_tol: float = 0.01,
+) -&gt; List[int]:
+    # initialize the model
+    model = cp_model.CpModel()
+    n = len(weights)  # Number of items
+    # Decision variables for items
+    x = [model.new_bool_var(f"x_{i}") for i in range(n)]
+    # Capacity constraint
+    model.add(sum(weights[i] * x[i] for i in range(n)) &lt;= capacity)
+    # Objective function to maximize value
+    model.maximize(sum(values[i] * x[i] for i in range(n)))
+    # Solve the model
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = time_limit  # Solver time limit
+    solver.parameters.relative_gap_limit = opt_tol  # Solver optimality tolerance
+    status = solver.solve(model)
+    # Extract solution
+    return (
+        # Return indices of selected items
+        [i for i in range(n) if solver.value(x[i])]
+        if status in [cp_model.OPTIMAL, cp_model.FEASIBLE]
+        else []
+    )
+</code></pre>
+<p>You can also add some more flexibility by allowing any solver parameters to be
+passed to the solver.</p>
+<pre><code class="language-python">def solve_knapsack(
+    weights: List[int],
+    values: List[int],
+    capacity: int,
+    *,
+    time_limit: int = 900,
+    opt_tol: float = 0.01,
+    **kwargs,
+) -&gt; List[int]:
+    # initialize the model
+    model = cp_model.CpModel()
+    # ...
+    # Solve the model
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = time_limit  # Solver time limit
+    solver.parameters.relative_gap_limit = opt_tol  # Solver optimality tolerance
+    for key, value in kwargs.items():
+        setattr(solver.parameters, key, value)
+    # ...
+</code></pre>
+<p>Add some unit tests in some separate file (e.g., <code>test_knapsack.py</code>) to ensure
+that the model works as expected.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Write the tests before you write the code. This approach is known as
+test-driven development (TDD) and can help you to structure your code better
+and to ensure that your code works as expected. It also helps you to think
+about the API of your function before you start implementing it.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<pre><code class="language-python"># Make sure you have a proper project structure and can import your function
+from myknapsacksolver import solve_knapsack
+
+def test_knapsack_empty():
+    # Always good to have a test for the trivial case. The more trivial the
+    # case, the more likely it is that you forget it.
+    assert solve_knapsack([], [], 0) == []
+
+def test_knapsack_nothing_fits():
+    # If nothing fits, we should get an empty solution
+    assert solve_knapsack([10, 20, 30], [1, 2, 3], 5) == []
+
+def test_knapsack_one_item():
+    # If only one item fits, we should get this item
+    assert solve_knapsack([10, 20, 30], [1, 2, 3], 10) == [0]
+
+def test_knapsack_all_items():
+    # If all items fit, we should get all items
+    assert solve_knapsack([10, 20, 30], [1, 2, 3], 100) == [0, 1, 2]
+</code></pre>
+<p>Using pytest, you can run all tests in the project with <code>pytest .</code>. Check
+<a href="https://realpython.com/pytest-python-testing/">Real Python</a> for a good tutorial
+on pytest.</p>
+<h3 id="logging-the-model-building"><a class="header" href="#logging-the-model-building">Logging the Model Building</a></h3>
+<p>When working with larger optimization problems, logging the model-building
+process can be essential to find and fix issues. Often, the problem lies not
+within the solver but in the model building itself.</p>
+<p>In the following example, we add some basic logging to the solver function to
+give us some insights into the model-building process. This logging can be
+easily activated or deactivated by the logging framework, allowing us to use it
+not only during development but also in production, where you usually deactivate
+a lot of logging to save resources.</p>
+<p>If you do not know about the logging framework of Python, this is an excellent
+moment to learn about it. I consider it an essential skill for production code
+and this and similar frameworks are used for most production code in any
+language. The official Python documentation contains a
+<a href="https://docs.python.org/3/howto/logging.html">good tutorial</a>. There are people
+that prefer other logging frameworks, but it comes with Python and is good
+enough for most use cases, definitely better than using the badly configurable
+<code>print</code> statement.</p>
+<pre><code class="language-python">import logging
+from ortools.sat.python import cp_model
+from typing import List
+
+# Configure the logging framework if it is not already configured.
+# We are setting it to debug level, as we are still developing the code.
+logging.basicConfig(format="%(asctime)s - %(message)s", level=logging.DEBUG)
+
+_logger = logging.getLogger(__name__)  # get a logger for the current module
+
+
+def solve_knapsack(
+    weights: List[int],
+    values: List[int],
+    capacity: int,
+    *,  # Make the following arguments keyword-only
+    time_limit: int = 900,
+    opt_tol: float = 0.01,
+) -&gt; List[int]:
+    _logger.debug("Building the knapsack model")
+    # initialize the model
+    model = cp_model.CpModel()
+    n = len(weights)  # Number of items
+    _logger.debug("Number of items: %d", n)
+    if n &gt; 0:
+        if _logger.isEnabledFor(logging.DEBUG):
+            # Only calculate min, mean, and max if we actually log it
+            _logger.debug(
+                "Min/Mean/Max weight: %d/%.2f/%d",
+                min(weights),
+                sum(weights) / n,
+                max(weights),
+            )
+            _logger.debug(
+                "Min/Mean/Max value: %d/%.2f/%d", min(values), sum(values) / n, max(values)
+            )
+    # Decision variables for items
+    x = [model.new_bool_var(f"x_{i}") for i in range(n)]
+    # Capacity constraint
+    model.add(sum(weights[i] * x[i] for i in range(n)) &lt;= capacity)
+    # Objective function to maximize value
+    model.maximize(sum(values[i] * x[i] for i in range(n)))
+    # Log the model
+    _logger.debug("Model created with %d items", n)
+    # Solve the model
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = time_limit  # Solver time limit
+    solver.parameters.relative_gap_limit = opt_tol  # Solver optimality tolerance
+    _logger.debug(
+        "Starting the solution process with time limit %d seconds", time_limit
+    )
+    status = solver.solve(model)
+    # Extract solution
+    selected_items = (
+        [i for i in range(n) if solver.value(x[i])]
+        if status in [cp_model.OPTIMAL, cp_model.FEASIBLE]
+        else []
+    )
+    _logger.debug("Selected items: %s", selected_items)
+    return selected_items
+</code></pre>
+<p>We will not use logging in the following examples to save space, but you should
+consider adding it to your code.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>A great hack you can do with the logging framework is that you can easily hook
+into your code and do analysis beyond the simple logging. You can simply write
+a handler that, e.g., waits for the tag <code>"Selected items: %s"</code> and then can
+directly access the selected items, as the actual object is passed to the
+handler (and not just the string). This can be very useful to gather
+statistics or to visualize the search process, without having to change the
+(production) code.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="custom-data-classes-for-instances-configurations-and-solutions"><a class="header" href="#custom-data-classes-for-instances-configurations-and-solutions">Custom Data Classes for Instances, Configurations, and Solutions</a></h3>
+<p>Incorporating serializable data classes based on strict schema to manage
+instances, configurations, and solutions significantly enhances code readability
+and maintainability. These classes also facilitate documentation, testing, and
+ensure data consistency across larger projects where data exchange among
+different components is necessary.</p>
+<p>One popular library for this purpose is
+<a href="https://docs.pydantic.dev/latest/">Pydantic</a>. It is easy to use and provides
+substantial functionality out of the box. The following code introduces data
+classes for the instance, configuration, and solution of the knapsack problem.
+While Python’s duck typing is great for rapidly developing internal data flow,
+it can be problematic for interfaces. Users will often misuse the interface in
+unexpected ways, and you will be blamed for it. Pydantic helps mitigate these
+issues by providing a clear interface and validating input data. Additionally,
+you can create an API for your code effortlessly using FastAPI, which is built
+on top of Pydantic.</p>
+<!-- snippet: coding_patterns/knapsack_data -->
+<pre><code class="language-python"># pip install pydantic
+from pydantic import (
+    BaseModel,
+    PositiveInt,
+    NonNegativeFloat,
+    PositiveFloat,
+    Field,
+    model_validator,
+)
+
+
+class KnapsackInstance(BaseModel):
+    # Defines the knapsack instance to be solved.
+    weights: list[PositiveInt] = Field(..., description="The weight of each item.")
+    values: list[PositiveInt] = Field(..., description="The value of each item.")
+    capacity: PositiveInt = Field(..., description="The capacity of the knapsack.")
+
+    @model_validator(mode="after")
+    def check_lengths(self):
+        if len(self.weights) != len(self.values):
+            raise ValueError("Mismatch in number of weights and values.")
+        return self
+
+
+class KnapsackSolverConfig(BaseModel):
+    # Defines the configuration for the knapsack solver.
+    time_limit: PositiveFloat = Field(
+        default=900.0, description="Time limit in seconds."
+    )
+    opt_tol: NonNegativeFloat = Field(
+        default=0.01, description="Optimality tolerance (1% gap allowed)."
+    )
+    log_search_progress: bool = Field(
+        default=False, description="Whether to log the search progress."
+    )
+
+
+class KnapsackSolution(BaseModel):
+    # Defines the solution of the knapsack problem.
+    selected_items: list[int] = Field(..., description="Indices of selected items.")
+    objective: float = Field(..., description="Objective value of the solution.")
+    upper_bound: float = Field(
+        ..., description="Upper bound of the solution, i.e., a proven limit on how good a solution could be."
+    )
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Your data schema should be fully prepared for the optimization process,
+requiring no further preprocessing. Data preparation and optimization are both
+complex tasks, and combining them can significantly increase complexity,
+making your code difficult to maintain. Ideally, your optimization code should
+simply iterate over the data and add the corresponding constraints and
+objectives to the model.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>The original code needs to be adapted to use these data classes.</p>
+<!-- snippet: coding_patterns/solve_knapsack requires=coding_patterns/knapsack_data -->
+<pre><code class="language-python">from ortools.sat.python import cp_model
+
+
+def solve_knapsack(
+    instance: KnapsackInstance, config: KnapsackSolverConfig
+) -&gt; KnapsackSolution:
+    model = cp_model.CpModel()
+    n = len(instance.weights)
+    x = [model.new_bool_var(f"x_{i}") for i in range(n)]
+    model.add(sum(instance.weights[i] * x[i] for i in range(n)) &lt;= instance.capacity)
+    model.maximize(sum(instance.values[i] * x[i] for i in range(n)))
+    solver = cp_model.CpSolver()
+    # Set solver parameters from the configuration
+    solver.parameters.max_time_in_seconds = config.time_limit
+    solver.parameters.relative_gap_limit = config.opt_tol
+    solver.parameters.log_search_progress = config.log_search_progress
+    # Solve the model and return the solution
+    status = solver.solve(model)
+    if status in [cp_model.OPTIMAL, cp_model.FEASIBLE]:
+        return KnapsackSolution(
+            selected_items=[i for i in range(n) if solver.value(x[i])],
+            objective=solver.objective_value,
+            upper_bound=solver.best_objective_bound,
+        )
+    return KnapsackSolution(selected_items=[], objective=0, upper_bound=0)
+</code></pre>
+<p>You can use the serialization and deserialization capabilities of Pydantic to
+quickly generate test cases based on real data. While you cannot be certain that
+your code is correct with such tests, they will at least notify you if the logic
+changes unexpectedly. If you refactor your code, you will immediately see if its
+behavior changes accidentally.</p>
+<!-- snippet: coding_patterns/regression_tests requires=coding_patterns/solve_knapsack -->
+<pre><code class="language-python">from datetime import datetime
+from hashlib import md5
+from pathlib import Path
+
+
+def add_test_case(instance: KnapsackInstance, config: KnapsackSolverConfig):
+    """
+    Quickly generate a test case based on the instance and configuration.
+    """
+    test_folder = Path(__file__).parent / "test_data"
+    unique_id = (
+        datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
+        + "_"
+        + md5(
+            (instance.model_dump_json() + config.model_dump_json()).encode()
+        ).hexdigest()
+    )
+    subfolder = test_folder / "knapsack" / unique_id
+    subfolder.mkdir(parents=True, exist_ok=True)
+    with open(subfolder / "instance.json", "w") as f:
+        f.write(instance.model_dump_json())
+    with open(subfolder / "config.json", "w") as f:
+        f.write(config.model_dump_json())
+    solution = solve_knapsack(instance, config)
+    with open(subfolder / "solution.json", "w") as f:
+        f.write(solution.model_dump_json())
+
+
+def test_saved_test_cases():
+    test_folder = Path(__file__).parent / "test_data"
+    for subfolder in test_folder.glob("knapsack/*"):
+        with open(subfolder / "instance.json") as f:
+            instance = KnapsackInstance.model_validate_json(f.read())
+        with open(subfolder / "config.json") as f:
+            config = KnapsackSolverConfig.model_validate_json(f.read())
+        with open(subfolder / "solution.json") as f:
+            solution = KnapsackSolution.model_validate_json(f.read())
+        new_solution = solve_knapsack(instance, config)
+        assert (
+            new_solution.objective &lt;= solution.upper_bound
+        ), "New solution is better than the previous upper bound: One has to be wrong."
+        assert (
+            solution.objective &lt;= new_solution.upper_bound
+        ), "Old solution is better than the new upper bound: One has to be wrong."
+        # Do not test for the selected items, as the solver might return a different solution of the same quality
+</code></pre>
+<p>You can now easily generate test cases and validate them with the following
+code. Ideally, you should use real instances for this, potentially by
+automatically saving 1% of the instances used in production.</p>
+<!-- snippet: coding_patterns/regression_usage mode=compile -->
+<pre><code class="language-python"># Define a knapsack instance
+instance = KnapsackInstance(
+    weights=[23, 31, 29, 44, 53, 38, 63, 85, 89, 82],
+    values=[92, 57, 49, 68, 60, 43, 67, 84, 87, 72],
+    capacity=165,
+)
+# Define a solver configuration
+config = KnapsackSolverConfig(
+    time_limit=10.0, opt_tol=0.01, log_search_progress=False
+)
+# Solve the knapsack problem
+solution = solve_knapsack(instance, config)
+# Add the test case to the test data folder
+add_test_case(instance, config)
+</code></pre>
+<p>You can also maintain backward compatibility easily by adding default values to
+any new fields you add to the data classes.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>One challenge I often face is designing data classes to be as generic as
+possible so that they can be used with multiple solvers and remain compatible
+throughout various stages of the optimization process. For instance, a graph
+might be represented as an edge list, an adjacency matrix, or an adjacency
+list, each with its own pros and cons, complicating the decision of which
+format is optimal for all stages. However, converting between different data
+class formats is typically straightforward, often requiring only a few lines
+of code and having a negligible impact compared to the optimization process
+itself. Therefore, I recommend focusing on functionality with your current
+solver without overcomplicating this aspect. There is little harm in having to
+call a few conversion functions because you created separate specialized data
+classes.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="solver-class"><a class="header" href="#solver-class">Solver Class</a></h3>
+<p>In many real-world optimization scenarios, problems may require iterative
+refinement of the model and solution. For instance, new constraints might only
+become apparent after presenting an initial solution to a user or another
+algorithm (like a physics simulation, which is to complex to optimize directly
+on). In such cases, flexibility is crucial, making it beneficial to encapsulate
+both the model and the solver within a single class. This setup facilitates the
+dynamic addition of constraints and subsequent re-solving without needing to
+rebuild the entire model, potentially even utilizing warm-starting techniques to
+improve performance.</p>
+<p>We introduce the <code>KnapsackSolver</code> class, which encapsulates the entire setup and
+solving process of the knapsack problem. We also use the opportunity to directly
+split the model-building into smaller methods, which can be useful for more
+complex models.</p>
+<pre><code class="language-python">class KnapsackSolver:
+    def __init__(self, instance: KnapsackInstance, config: KnapsackSolverConfig):
+        self.instance = instance
+        self.config = config
+        self.model = cp_model.CpModel()
+        self.n = len(instance.weights)
+        self.x = [self.model.new_bool_var(f"x_{i}") for i in range(self.n)]
+        self._build_model()
+        self.solver = cp_model.CpSolver()
+
+    def _add_constraints(self):
+        used_weight = sum(
+            weight * x_i for weight, x_i in zip(self.instance.weights, self.x)
+        )
+        self.model.add(used_weight &lt;= self.instance.capacity)
+
+    def _add_objective(self):
+        self.model.maximize(
+            sum(value * x_i for value, x_i in zip(self.instance.values, self.x))
+        )
+
+    def _build_model(self):
+        self._add_constraints()
+        self._add_objective()
+
+    def solve(self, time_limit: float | None = None) -&gt; KnapsackSolution:
+        self.solver.parameters.max_time_in_seconds = time_limit if time_limit else self.config.time_limit
+        self.solver.parameters.relative_gap_limit = self.config.opt_tol
+        self.solver.parameters.log_search_progress = self.config.log_search_progress
+        status = self.solver.solve(self.model)
+        if status in [cp_model.OPTIMAL, cp_model.FEASIBLE]:
+            return KnapsackSolution(
+                selected_items=[
+                    i for i in range(self.n) if self.solver.value(self.x[i])
+                ],
+                objective=self.solver.objective_value,
+                upper_bound=self.solver.best_objective_bound,
+            )
+        return KnapsackSolution(
+            selected_items=[], objective=0, upper_bound=float("inf")
+        )
+
+    def prohibit_combination(self, item_a: int, item_b: int):
+        """
+        Prohibit the combination of two items in the solution.
+        This can be useful if, after presenting the solution to the user, they decide that these two items should not be packed together. After calling this method, you can simply call `solve` again to get a new solution obeying this constraint.
+        """
+        self.model.add(self.x[item_a] + self.x[item_b] &lt;= 1)
+</code></pre>
+<p>At first glance, this may look like a cumbersome interface, as we first have to
+create a solver object for a specific instance and then call the <code>solve</code> method.
+However, this structure accommodates many use cases, and I use variations of it
+for most of my projects. Additionally, I sometimes add a simple function that
+wraps the solver class to make it easier to use for simple cases.</p>
+<pre><code class="language-python">instance = KnapsackInstance(weights=[1, 2, 3], values=[4, 5, 6], capacity=3)
+config = KnapsackSolverConfig(time_limit=10, opt_tol=0.01, log_search_progress=True)
+solver = KnapsackSolver(instance, config)
+solution = solver.solve()
+
+print(solution)
+# Check the solution in a more realistic simulation.
+# Assume that the simulation now notices that for some more complex reason,
+# we could not express in the optimization model, the first two items should
+# not be packed together. We can now prohibit this combination and solve again.
+solver.prohibit_combination(0, 1)
+
+# Solve the problem again with the new constraint, but this time
+# only allow 5 seconds for the solver.
+solution = solver.solve(time_limit=5)
+print(solution)
+</code></pre>
+<p>Although reusing the solver class primarily spares us from rebuilding the model,
+each call to <code>solve</code> still initiates a new search from scratch. However,
+iteratively refining the model within the same solver instance is more intuitive
+to code than treating each iteration as an entirely new problem. Moreover, as we
+will demonstrate next, this pattern allows us to improve performance by
+leveraging features like warm-starting — offering advantages over stateless
+optimization functions.</p>
+<h3 id="improving-performance-with-warm-starts"><a class="header" href="#improving-performance-with-warm-starts">Improving Performance with Warm-Starts</a></h3>
+<p>As the solver class retains a state and can remember the previous iterations, we
+can easily add optimizations that would be cumbersome to implement in a
+stateless function. One such optimization is warm-starting, where the solver
+uses the previous solution as a starting point or “hint” for the next iteration.
+This technique can significantly speed up the solving process, as the solver can
+often use the previous solution as a good starting point for repair, even if the
+previous solution becomes infeasible due to a newly added constraint. This will
+of course only have an advantage if the added constraint does not change the
+problem fundamentally but only requires a part of the solution to be changed.</p>
+<p>Because repairing an infeasible hint can be computationally expensive, CP-SAT
+handles this process carefully. You can instruct CP-SAT to attempt repairing the
+hint by setting <code>solver.parameters.repair_hint = True</code>. Additionally, you can
+adjust the limit on how much effort CP-SAT should spend repairing the hint using
+<code>solver.parameters.hint_conflict_limit</code>. For example, setting
+<code>solver.parameters.hint_conflict_limit = 10</code> controls how many conflicts CP-SAT
+will resolve before giving up.</p>
+<p>Here is an example of how to implement this in code:</p>
+<pre><code class="language-python">class KnapsackSolver:
+    # ...
+
+    def _set_solution_as_hint(self):
+        """Use the current solution as a hint for the next solve."""
+        self.model.clear_hints()
+        for i in range(len(self.model.proto.variables)):
+            var = self.model.get_int_var_from_proto_index(i)
+            self.model.add_hint(var, self.solver.value(var))
+        # Tell CP-SAT to repair the hint if it is infeasible
+        self.solver.parameters.repair_hint = True
+        self.solver.parameters.hint_conflict_limit = 20
+
+    def solve(self, time_limit: float | None = None) -&gt; KnapsackSolution:
+        self.solver.parameters.max_time_in_seconds = time_limit if time_limit else self.config.time_limit
+        self.solver.parameters.relative_gap_limit = self.config.opt_tol
+        self.solver.parameters.log_search_progress = self.config.log_search_progress
+        status = self.solver.solve(self.model)
+        if status in [cp_model.OPTIMAL, cp_model.FEASIBLE]:
+            # There is a solution, set it as a hint for the next solve
+            self._set_solution_as_hint()
+            return KnapsackSolution(
+                selected_items=[
+                    i for i in range(self.n) if self.solver.value(self.x[i])
+                ],
+                objective=self.solver.objective_value,
+                upper_bound=self.solver.best_objective_bound,
+            )
+        return KnapsackSolution(
+            selected_items=[], objective=0, upper_bound=float("inf")
+        )
+
+    # ...
+</code></pre>
+<p>To further improve this approach, you could add a heuristic to repair the hint.
+A feasible hint is much more valuable than one that needs significant repair.
+For instance, if the hint is infeasible due to a prohibited combination of
+items, you could simply drop the least valuable item to make the hint valid.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>A common mistake when trying to improve the performance of iterative
+optimization is adding the previous bound as a constraint. Although this
+approach might let CP-SAT resume directly from the previous bound, it often
+limits CP-SAT’s ability to find better solutions. This happens because it adds
+a strong constraint unrelated to the problem’s feasibility, which can
+interfere with various internal algorithms (such as reducing the effectiveness
+of linear relaxation).
+If bounds significantly affect performance, consider using a callback to check
+if the current objective is sufficiently close to the previous bound and stop
+the search if it is. This approach avoids interfering with CP-SAT’s
+optimization capabilities, though callbacks do introduce some overhead.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/impact_lb_constraint_tsp.png" alt="Impact of Lower Bound Constraint on Relaxation"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/impact_lb_constraint_tsp.png" alt="Impact of Lower Bound Constraint on Relaxation"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">This image illustrates the detrimental impact of introducing a lower bound constraint into the model on the example of the TSP. The linear relaxation visibly deteriorates: while the original relaxation coincided with the optimal solution on 44 of 50 edges, the relaxation incorporating the lower bound constraint (set to the optimal value) coincides on only 38 edges and exhibits significantly more fractional values. Branching on certain edges may also cease to provide meaningful guidance; unless one branches on a poorly chosen edge, the objective value often remains unchanged as it is dominated by the lower bound constraint. In addition to the reduced informational value of the relaxation, such constraints are also notorious for introducing numerical instabilities (however, CP-SAT is likely unaffected by this issue due to its reliance on integer arithmetic).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="exchangeable-objective--multi-objective-optimization"><a class="header" href="#exchangeable-objective--multi-objective-optimization">Exchangeable Objective / Multi-Objective Optimization</a></h3>
+<p>In real-world scenarios, objectives are often not clearly defined. Typically,
+there are multiple objectives with different priorities, making it challenging
+to combine them. Consider the Knapsack problem, representing a logistics issue
+where we aim to transport the maximum value of goods in a single trip. Given the
+values and weights of the goods, our primary objective is to maximize the packed
+goods’ value. However, after computing and presenting the solution, we might be
+asked to find an alternative solution that does not fill the truck as much, even
+if it means accepting up to a 5% decrease in value.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><a href="https://xkcd.com/388/"><img src="https://imgs.xkcd.com/comics/fuck_grapefruit.png" alt="xkcd grapfruit"></a></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Which fruit is the best one? Many problems are multi-objective and there is no clear single objective. By <a href="https://xkcd.com/388/">xkcd</a> (CC BY-NC 2.5)</td></tr>
+</tbody>
+</table>
+</div>
+<p>To handle this, we can optimize in two phases. First, we maximize the value
+under the weight constraint. Next, we add a constraint that the value must be at
+least 95% of the initial solution’s value and change the objective to minimize
+the weight. This iterative process can continue through multiple phases,
+exploring the Pareto front of the two objectives. More complex problems can be
+tackled using similar approaches.</p>
+<p>A challenge with this method is avoiding the creation of multiple models and
+restarting from scratch in each phase. Since we have a solution close to the new
+one and changing the objective does not influence feasibility, it is an
+excellent opportunity to use the current solution as a hint for the next solve.</p>
+<p>The following code demonstrates how to extend a solver class to support
+exchangeable objectives. It includes fixing the current objective value to
+prevent degeneration and using the current solution as a hint.</p>
+<p>We created a member <code>_objective</code> to store the current objective function and
+added methods to set the objective to maximize value or minimize weight. We also
+introduced methods to set the solution as a hint for the next solve which will
+automatically be called if the <code>solve</code> found a feasible solution. To not
+degenerate on previous objectives, we added a method to fix the current
+objective value based on some ratio.</p>
+<!-- snippet: coding_patterns/multi_objective_solver requires=coding_patterns/knapsack_data -->
+<pre><code class="language-python">from math import ceil, floor
+
+
+class MultiObjectiveKnapsackSolver:
+    def __init__(self, instance: KnapsackInstance, config: KnapsackSolverConfig):
+        self.instance = instance
+        self.config = config
+        self.model = cp_model.CpModel()
+        self.n = len(instance.weights)
+        self.x = [self.model.new_bool_var(f"x_{i}") for i in range(self.n)]
+        self._objective = 0
+        self._build_model()
+        self.solver = cp_model.CpSolver()
+
+    def set_maximize_value_objective(self):
+        """Set the objective to maximize the value of the packed goods."""
+        self._objective = sum(
+            value * x_i for value, x_i in zip(self.instance.values, self.x)
+        )
+        self.model.maximize(self._objective)
+
+    def set_minimize_weight_objective(self):
+        """Set the objective to minimize the weight of the packed goods."""
+        self._objective = sum(
+            weight * x_i for weight, x_i in zip(self.instance.weights, self.x)
+        )
+        self.model.minimize(self._objective)
+
+    def _set_solution_as_hint(self):
+        """Use the current solution as a hint for the next solve."""
+        self.model.clear_hints()
+        for i in range(len(self.model.proto.variables)):
+            var = self.model.get_int_var_from_proto_index(i)
+            self.model.add_hint(var, self.solver.value(var))
+
+    def fix_current_objective(self, ratio: float = 1.0):
+        """Fix the current objective value to prevent degeneration."""
+        if ratio == 1.0:
+            self.model.add(self._objective == self.solver.value(self._objective))
+        elif ratio &gt; 1.0:
+            self.model.add(self._objective &lt;= floor(self.solver.objective_value * ratio))
+        else:
+            self.model.add(
+                self._objective &gt;= ceil(self.solver.objective_value * ratio)
+            )
+
+    def _add_constraints(self):
+        """Add the weight constraint to the model."""
+        used_weight = sum(
+            weight * x_i for weight, x_i in zip(self.instance.weights, self.x)
+        )
+        self.model.add(used_weight &lt;= self.instance.capacity)
+
+    def _build_model(self):
+        """Build the initial model with constraints and objective."""
+        self._add_constraints()
+        self.set_maximize_value_objective()
+
+    def solve(self, time_limit: float | None = None) -&gt; KnapsackSolution:
+        """Solve the knapsack problem and return the solution."""
+        self.solver.parameters.max_time_in_seconds = time_limit if time_limit else self.config.time_limit
+        self.solver.parameters.relative_gap_limit = self.config.opt_tol
+        self.solver.parameters.log_search_progress = self.config.log_search_progress
+        status = self.solver.solve(self.model)
+        if status in [cp_model.OPTIMAL, cp_model.FEASIBLE]:
+            self._set_solution_as_hint()
+            return KnapsackSolution(
+                selected_items=[
+                    i for i in range(self.n) if self.solver.value(self.x[i])
+                ],
+                objective=self.solver.objective_value,
+                upper_bound=self.solver.best_objective_bound,
+            )
+        return KnapsackSolution(
+            selected_items=[], objective=0, upper_bound=float("inf")
+        )
+</code></pre>
+<p>We can use the <code>MultiObjectiveKnapsackSolver</code> class as follows:</p>
+<!-- snippet: coding_patterns/multi_objective_usage requires=coding_patterns/multi_objective_solver
+instance = KnapsackInstance(
+    weights=[23, 31, 29, 44, 53, 38, 63, 85, 89, 82],
+    values=[92, 57, 49, 68, 60, 43, 67, 84, 87, 72],
+    capacity=165,
+)
+-->
+<pre><code class="language-python">config = KnapsackSolverConfig(time_limit=15, opt_tol=0.01, log_search_progress=True)
+solver = MultiObjectiveKnapsackSolver(instance, config)
+solution_1 = solver.solve()
+
+# maintain at least 95% of the current objective value
+solver.fix_current_objective(0.95)
+# change the objective to minimize the weight
+solver.set_minimize_weight_objective()
+solution_2 = solver.solve(time_limit=10)
+</code></pre>
+<p>There are more advanced and precise methods for computing the
+<a href="https://en.wikipedia.org/wiki/Pareto_front">Pareto front</a>, but
+<a href="https://en.wikipedia.org/wiki/Multi-objective_optimization">multi-objective optimization</a>
+is a complex field of research in its own right. If your problem is already
+challenging with a single objective, adding more objectives will only increase
+the difficulty.</p>
+<p>Using the shown approach of lexicographic optimization (with relaxation) or
+combining multiple objectives into a single one, for example by adding them with
+different weights, is often a reasonable compromise. You could also use
+heuristics to explore the solution space around an initial solution obtained
+with CP-SAT.</p>
+<p>However, multi-objective optimization remains a challenging topic, and even
+experts rely on significant trial and error to achieve satisfactory results, as
+compromises are often unavoidable.</p>
+<h3 id="variable-containers"><a class="header" href="#variable-containers">Variable Containers</a></h3>
+<p>In complex models, variables play a crucial role and can span the entire model.
+While managing variables as a list or dictionary may suffice for simple models,
+this approach becomes cumbersome and error-prone as the model’s complexity
+increases. A single mistake in indexing can introduce subtle errors, potentially
+leading to incorrect results that are difficult to trace.</p>
+<p>As variables form the foundation of the model, refactoring them becomes more
+challenging as the model grows. Therefore, it is crucial to establish a robust
+management system early on. Encapsulating variables in a dedicated class ensures
+that they are always accessed correctly. This approach also allows for the easy
+addition of new variables or modifications in their management without altering
+the entire model.</p>
+<p>Furthermore, incorporating clear query methods helps maintain the readability
+and manageability of constraints. Readable constraints, free from complex
+variable access patterns, ensure that the constraints accurately reflect the
+intended model.</p>
+<p>In the following code, we introduce the <code>_ItemSelectionVars</code> class to the
+<code>KnapsackSolver</code>, which acts as a container for the decision variables
+associated with the knapsack items. This class not only creates these variables
+but also offers several utility methods to interact with them, improving the
+clarity and maintainability of the code.</p>
+<pre><code class="language-python">from typing import Generator, Tuple, List
+
+
+class _ItemSelectionVars:
+    def __init__(self, instance: KnapsackInstance, model: cp_model.CpModel, var_name: str = "x"):
+        self.instance = instance
+        self.x = [model.new_bool_var(f"{var_name}_{i}") for i in range(len(instance.weights))]
+
+    def __getitem__(self, i: int) -&gt; cp_model.IntVar:
+        return self.x[i]
+
+    def packs_item(self, i: int) -&gt; cp_model.IntVar:
+        return self.x[i]
+
+    def extract_packed_items(self, solver: cp_model.CpSolver) -&gt; List[int]:
+        return [i for i, x_i in enumerate(self.x) if solver.value(x_i)]
+
+    def used_weight(self) -&gt; cp_model.LinearExprT:
+        return sum(weight * x_i for weight, x_i in zip(self.instance.weights, self.x))
+
+    def packed_value(self) -&gt; cp_model.LinearExprT:
+        return sum(value * x_i for value, x_i in zip(self.instance.values, self.x))
+
+    def iter_items(
+        self,
+        weight_lb: float = 0.0,
+        weight_ub: float = float("inf"),
+        value_lb: float = 0.0,
+        value_ub: float = float("inf"),
+    ) -&gt; Generator[Tuple[int, cp_model.IntVar], None, None]:
+        """
+        An example for a more complex query method, which would allow use to
+        iterate over all items that fulfill certain conditions.
+        """
+        for i, (weight, x_i) in enumerate(zip(self.instance.weights, self.x)):
+            if (
+                weight_lb &lt;= weight &lt;= weight_ub
+                and value_lb &lt;= self.instance.values[i] &lt;= value_ub
+            ):
+                yield i, x_i
+
+</code></pre>
+<p>This class can be used in the <code>KnapsackSolver</code> that handles the higher level
+logic, i.e., the high level specification of what the model should do, while
+details can be hidden in the container class.</p>
+<pre><code class="language-python">class KnapsackSolver:
+    def __init__(self, instance: KnapsackInstance, config: KnapsackSolverConfig):
+        self.instance = instance
+        self.config = config
+        self.model = cp_model.CpModel()
+        self._item_vars = _ItemSelectionVars(instance, self.model)
+        self._build_model()
+        self.solver = cp_model.CpSolver()
+
+    def _add_constraints(self):
+        self.model.add(self._item_vars.used_weight() &lt;= self.instance.capacity)
+
+    def _add_objective(self):
+        self.model.maximize(self._item_vars.packed_value())
+
+    def _build_model(self):
+        self._add_constraints()
+        self._add_objective()
+
+    def solve(self) -&gt; KnapsackSolution:
+        self.solver.parameters.max_time_in_seconds = self.config.time_limit
+        self.solver.parameters.relative_gap_limit = self.config.opt_tol
+        self.solver.parameters.log_search_progress = self.config.log_search_progress
+        status = self.solver.solve(self.model)
+        if status in [cp_model.OPTIMAL, cp_model.FEASIBLE]:
+            return KnapsackSolution(
+                selected_items=self._item_vars.extract_packed_items(self.solver),
+                objective=self.solver.objective_value,
+                upper_bound=self.solver.best_objective_bound,
+            )
+        return KnapsackSolution(
+            selected_items=[], objective=0, upper_bound=float("inf")
+        )
+
+    def prohibit_combination(self, item_a: int, item_b: int):
+        self.model.add_at_most_one(self._item_vars.packs_item(item_a),
+        self._item_vars.packs_item(item_b))
+</code></pre>
+<p>For example,
+<code>self.model.add(self._item_vars.used_weight() &lt;= self.instance.capacity)</code> now
+directly expresses what the constraint does, making the code more readable and
+less error-prone. You can actually hide additional optimizations in the
+container class, without influencing the higher-level code in the actual solver.
+For example, the container class could decide to automatically replace all item
+variables that cannot fit into the knapsack due to their weight with a constant.</p>
+<p>You can also reuse the variable type, e.g., if you suddenly have two knapsacks
+to fill. The following code demonstrates how to quickly extend the solver to
+handle two knapsacks, without sacrificing readability or maintainability.</p>
+<pre><code class="language-python">class KnapsackSolver:
+    def __init__(self, # ...
+    ):
+        #...
+        self._knapsack_a = _ItemSelectionVars(instance, self.model, var_name="x1")
+        self._knapsack_b = _ItemSelectionVars(instance, self.model, var_name="x2")
+        #...
+
+    def _add_constraints(self):
+        self.model.add(self._knapsack_a.used_weight() &lt;= self.instance.capacity_1)
+        self.model.add(self._knapsack_b.used_weight() &lt;= self.instance.capacity_2)
+        self.model.add(self._knapsack_a.used_weight() + self._knapsack_b.used_weight() &lt;= self.instance.capacity_total)
+        # Add a constraint that items cannot be packed in both knapsacks
+        for i in range(len(instance.weights)):
+            self.model.add_at_most_one(self._knapsack_a.packs_item(i), self._knapsack_b.packs_item(i))
+
+    def _add_objective(self):
+        self.model.maximize(self._knapsack_a.packed_value() + self._knapsack_b.packed_value())
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Do not create such a container class for simple models where the container
+would only wrap a list or a dictionary without adding any additional
+functionality. In such cases, directly using the list or dictionary is
+preferable, as it is more concise and easier to understand. The same is true
+for individual variables that do not need a container at all.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="lazy-variable-construction"><a class="header" href="#lazy-variable-construction">Lazy Variable Construction</a></h3>
+<p>In models with numerous auxiliary variables, often only a subset is actually
+used by the constraints. Attempting to create only the variables that are needed
+can require complex code to ensure that exactly the right variables are
+generated. If the model is extended later, this process becomes even more
+complicated, as you may not know upfront which variables will be needed. This is
+where lazy variable construction comes into play. By creating variables only
+when they are accessed, we ensure that only necessary variables are generated,
+reducing memory usage and computational overhead. While this approach might be
+more expensive if most variables end up being used anyway, it can save
+significant resources when only a small subset is actually needed.</p>
+<p>To illustrate this concept, we introduce the <code>_CombiVariables</code> class. This class
+manages auxiliary variables that indicate when a pair of items is packed
+together, allowing us to assign additional bonuses for packing certain items
+together. Theoretically, the number of possible item combinations is quadratic
+in the number of items, but in practice, only a few may be relevant. By creating
+these variables lazily—only when they are accessed—we reduce memory usage and
+computational overhead.</p>
+<pre><code class="language-python">class _CombiVariables:
+    def __init__(
+        self,
+        instance: KnapsackInstance,
+        model: cp_model.CpModel,
+        item_vars: _ItemSelectionVars,
+    ):
+        self.instance = instance
+        self.model = model
+        self.item_vars = item_vars
+        self.bonus_vars = {}
+
+    def __getitem__(self, item_pair: Tuple[int, int]) -&gt; cp_model.IntVar:
+        i, j = sorted(item_pair)
+        if (i, j) not in self.bonus_vars:
+            var = self.model.NewBoolVar(f"bonus_{i}_{j}")
+            self.model.add(
+                self.item_vars.packs_item(i) + self.item_vars.packs_item(j) &gt;= 2 * var
+            )
+            self.bonus_vars[(i, j)] = var
+        return self.bonus_vars[(i, j)]
+</code></pre>
+<p>In the <code>KnapsackSolver</code>, we can now treat these variables as if they were all
+pre-created, without worrying about the underlying optimization. Note that we
+have moved the creation of the objective function into the <code>solve</code> method, as
+adding bonuses for item combinations will modify the objective function. Also,
+by encapsulating item variables into a separate class (<code>_ItemSelectionVars</code>), we
+can easily pass them around and use them in other components.</p>
+<pre><code class="language-python">class KnapsackSolver:
+    def __init__(self, instance: KnapsackInstance, config: KnapsackSolverConfig):
+        self.instance = instance
+        self.config = config
+        self.model = cp_model.CpModel()
+        self._item_vars = _ItemSelectionVars(instance, self.model)
+        self._bonus_vars = _CombiVariables(instance, self.model, self._item_vars)
+        self._objective_terms = [self._item_vars.packed_value()]  # Initial objective terms
+        self.solver = cp_model.CpSolver()
+
+    def solve(self) -&gt; KnapsackSolution:
+        self.model.maximize(sum(self._objective_terms))
+        self.solver.parameters.max_time_in_seconds = self.config.time_limit
+        self.solver.parameters.relative_gap_limit = self.config.opt_tol
+        self.solver.parameters.log_search_progress = self.config.log_search_progress
+        status = self.solver.solve(self.model)
+        if status in [cp_model.OPTIMAL, cp_model.FEASIBLE]:
+            return KnapsackSolution(
+                selected_items=self._item_vars.extract_packed_items(self.solver),
+                objective=self.solver.objective_value,
+                upper_bound=self.solver.best_objective_bound,
+            )
+        return KnapsackSolution(
+            selected_items=[], objective=0, upper_bound=float("inf")
+        )
+
+    def add_bonus(self, item_a: int, item_b: int, bonus: int):
+        bonus_var = self._bonus_vars[(item_a, item_b)]
+        self._objective_terms.append(bonus * bonus_var)
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>If we are sure to only call <code>add_bonus</code> for a pair of items once, we could
+also save us the trouble of storing the bonus variables and just create and
+add them to the objective function directly in the <code>add_bonus</code> method. There
+is no need to store the variable handle if we do not need it later, as CP-SAT
+will take care of the variable’s lifecycle.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="submodels"><a class="header" href="#submodels">Submodels</a></h3>
+<p>We can further enhance our modeling approach by encapsulating entire sections of
+the model—not just individual variables—into separate submodels. This technique
+is particularly useful for complex models where different components are loosely
+connected. By partitioning the model into smaller, more manageable submodels, we
+improve modularity and maintainability. Submodels communicate with the main
+model through shared variables, effectively hiding internal details like
+auxiliary variables. If requirements change, we can often reconfigure or replace
+specific submodels without affecting the rest of the model. In larger contexts,
+it is also common for logic to repeat in different optimization problems of the
+system, so building a collection of submodels allows us to quickly assemble new
+models using reusable components.</p>
+<p>For instance, piecewise linear functions can be modeled as submodels, as
+demonstrated with <code>PiecewiseLinearFunction</code> from
+<a href="https://github.com/d-krupke/cpsat-utils">cpsat-utils</a>. Each instance
+encapsulates a piecewise linear function and its
+<code>add_upper_bound</code>/<code>add_lower_bound</code> methods add all necessary internal variables
+and constraints to the model, returning only the output variable <code>y</code>. This hides
+all implementation details and makes the submodel reusable and testable in
+isolation.</p>
+<pre><code class="language-python">from ortools.sat.python import cp_model
+
+requirements_1 = (3, 5, 2)
+requirements_2 = (2, 1, 3)
+
+model = cp_model.CpModel()
+buy_1 = model.new_int_var(0, 1_500, "buy_1")
+buy_2 = model.new_int_var(0, 1_500, "buy_2")
+buy_3 = model.new_int_var(0, 1_500, "buy_3")
+
+produce_1 = model.new_int_var(0, 300, "produce_1")
+produce_2 = model.new_int_var(0, 300, "produce_2")
+
+model.add(produce_1 * requirements_1[0] + produce_2 * requirements_2[0] &lt;= buy_1)
+model.add(produce_1 * requirements_1[1] + produce_2 * requirements_2[1] &lt;= buy_2)
+model.add(produce_1 * requirements_1[2] + produce_2 * requirements_2[2] &lt;= buy_3)
+
+from cpsat_utils.piecewise import PiecewiseLinearFunction
+
+# Define the functions for the costs
+costs_1 = [(0, 0), (1000, 400), (1500, 1300)]
+costs_2 = [(0, 0), (300, 300), (700, 500), (1200, 600), (1500, 1100)]
+costs_3 = [(0, 0), (200, 400), (500, 700), (1000, 900), (1500, 1500)]
+f_costs_1 = PiecewiseLinearFunction.from_points(costs_1)
+f_costs_2 = PiecewiseLinearFunction.from_points(costs_2)
+f_costs_3 = PiecewiseLinearFunction.from_points(costs_3)
+
+# Define the functions for the gains
+gain_1 = [(0, 0), (100, 800), (200, 1600), (300, 2000)]
+gain_2 = [(0, 0), (80, 1000), (150, 1300), (200, 1400), (300, 1500)]
+f_gain_1 = PiecewiseLinearFunction.from_points(gain_1)
+f_gain_2 = PiecewiseLinearFunction.from_points(gain_2)
+
+# Create y &gt;= f(x) constraints for the costs
+y_costs_1 = f_costs_1.add_lower_bound(model, buy_1)
+y_costs_2 = f_costs_2.add_lower_bound(model, buy_2)
+y_costs_3 = f_costs_3.add_lower_bound(model, buy_3)
+
+# Create y &lt;= f(x) constraints for the gains
+y_gain_1 = f_gain_1.add_upper_bound(model, produce_1)
+y_gain_2 = f_gain_2.add_upper_bound(model, produce_2)
+
+# Maximize the gains minus the costs
+model.maximize(y_gain_1 + y_gain_2 - (y_costs_1 + y_costs_2 + y_costs_3))
+</code></pre>
+<p>Testing complex optimization models is often challenging because outputs can be
+sensitive to small changes in the model. Even with a good test case, detected
+errors may be difficult to trace. By extracting elements into submodels, you can
+test these submodels independently, ensuring they work correctly before
+integrating them into the main model.</p>
+<p>Submodels are usually much simpler than the overall problem, making them easy to
+optimize and, thus, fast to test their optimal solution.</p>
+<pre><code class="language-python">from ortools.sat.python import cp_model
+
+def test_piecewise_linear_upper_bound_constraint():
+    model = cp_model.CpModel()
+    x = model.new_int_var(0, 20, "x")
+    f = PiecewiseLinearFunction.from_points([(0, 0), (10, 10), (20, 5)])
+
+    # Using the submodel
+    y = f.add_upper_bound(model, x)
+    model.maximize(y)
+
+    # Checking its behavior
+    solver = cp_model.CpSolver()
+    status = solver.solve(model)
+    assert status == cp_model.OPTIMAL
+    assert solver.value(y) == 10
+    assert solver.value(x) == 10
+</code></pre>
+<p>Alternatively, testing for feasibility or infeasibility can be a good choice,
+especially if the submodel does not directly correspond to an optimization
+problem on its own.</p>
+<pre><code class="language-python">from ortools.sat.python import cp_model
+
+def test_piecewise_linear_upper_bound_constraint_via_fixation():
+    model = cp_model.CpModel()
+    x = model.new_int_var(0, 20, "x")
+    f = PiecewiseLinearFunction.from_points([(0, 0), (10, 10), (20, 5)])
+    y = f.add_upper_bound(model, x)
+
+    # Fix the variables to specific values
+    model.add(x == 10)
+    model.add(y == 10)
+
+    solver = cp_model.CpSolver()
+    status = solver.solve(model)
+    assert status == cp_model.OPTIMAL, "The model should be feasible"
+
+def test_piecewise_linear_upper_bound_constraint_via_fixation_infeasible():
+    model = cp_model.CpModel()
+    x = model.new_int_var(0, 20, "x")
+    f = PiecewiseLinearFunction.from_points([(0, 0), (10, 10), (20, 5)])
+    y = f.add_upper_bound(model, x)
+
+    # Fix the variables to specific values that violate the constraint
+    model.add(x == 10)
+    model.add(y == 11)
+
+    solver = cp_model.CpSolver()
+    status = solver.solve(model)
+    assert status == cp_model.INFEASIBLE, "The model should be infeasible"
+</code></pre>
+<h3 id="embedding-cp-sat-in-an-application-via-multiprocessing"><a class="header" href="#embedding-cp-sat-in-an-application-via-multiprocessing">Embedding CP-SAT in an Application via multiprocessing</a></h3>
+<p>If you want to embed CP-SAT in your application for potentially long-running
+optimization tasks, you can utilize callbacks to provide users with progress
+updates and potentially interrupt the process early. However, one issue is that
+the application can only react during the callback. Since the callback is not
+always called frequently, this may lead to problematic delays, making it
+unsuitable for graphical user interfaces (GUIs) or application programming
+interfaces (APIs).</p>
+<p>An alternative is to let the solver run in a separate process and communicate
+with it using a pipe. This approach allows the solver to be interrupted at any
+time, enabling the application to react immediately. Python’s multiprocessing
+module provides reasonably simple ways to achieve this.
+<a href="https://github.com/d-krupke/cpsat-primer/blob/main/examples/embedding_cpsat/">This example</a>
+showcases such an approach. However, for scaling this approach up, you will
+actually have to build a task queues where the solver is run by workers. Using
+multiprocessing can still be useful for the worker to remain responsive for stop
+signals while the solver is running.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/streamlit_solver.gif" alt="Interactive Solver with Streamlit using multiprocessing"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/streamlit_solver.gif" alt="Interactive Solver with Streamlit using multiprocessing"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center"><em>Using multiprocessing, one can build a responsive interface for a solver.</em></td></tr>
+</tbody>
+</table>
+</div>
+<p><a href="https://github.com/oulianov">@oulianov</a> deployed it
+<a href="https://cpsat-embeddings-demo.streamlit.app/">here</a> for you to try out in your
+browser.</p>
+<hr>
+<hr>
+<p><em>The <strong>CP-SAT Primer</strong> is maintained by <a href="https://github.com/d-krupke">Dominik Krupke</a> at the <a href="https://www.ibr.cs.tu-bs.de/alg/index.html">Algorithms Division, TU Braunschweig</a>, and is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>. <a href="https://github.com/d-krupke/cpsat-primer/pulls">Contributions are welcome</a>.</em></p>
+<p><em>If you find the primer helpful, consider leaving a ⭐ on <a href="https://github.com/d-krupke/cpsat-primer">GitHub (750⭐)</a> or <a href="https://www.linkedin.com/in/dominik-krupke-9869b2241/">sharing your feedback/experience</a>. Your support helps improve and sustain this free resource.</em></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="mathopt.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="test_driven_optimization.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="mathopt.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="test_driven_optimization.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,1697 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <meta name="robots" content="noindex, nofollow">
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Advanced Modeling - The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-8ef3ddfa.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-7587a4b2.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/edit/main/chapters/./advanced_modelling.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- This file was generated by the `.scripts/build.py` script. Do not edit it manually. -->
+<p><a name="04B-advanced-modelling"></a></p>
+<h2 id="advanced-modeling"><a class="header" href="#advanced-modeling">Advanced Modeling</a></h2>
+<!-- START_SKIP_FOR_README -->
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/logo_complex_assembly.webp" alt="Cover Image Modelling"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/logo_complex_assembly.webp" alt="Cover Image Modelling"></span></label></p>
+<!-- STOP_SKIP_FOR_README -->
+<p>After having seen the basic elements of CP-SAT, this chapter will introduce you
+to the more complex constraints. These constraints are already focused on
+specific problems, such as routing or scheduling, but very generic and powerful
+within their domain. However, they also need more explanation on the correct
+usage.</p>
+<ul>
+<li><a href="#04-modelling-circuit">Tour Constraints</a>: <code>add_circuit</code>,
+<code>add_multiple_circuit</code>, <code>add_reservoir_constraint_with_active</code></li>
+<li><a href="#04-modelling-intervals">Intervals</a>: <code>new_interval_var</code>,
+<code>new_interval_var_series</code>, <code>new_fixed_size_interval_var</code>,
+<code>new_optional_interval_var</code>, <code>new_optional_interval_var_series</code>,
+<code>new_optional_fixed_size_interval_var</code>,
+<code>new_optional_fixed_size_interval_var_series</code>,
+<code>add_no_overlap</code>,<code>add_no_overlap_2d</code>, <code>add_cumulative</code></li>
+<li><a href="#04-modelling-automaton">Automaton Constraints</a>: <code>add_automaton</code></li>
+<li><a href="#04-modelling-reservoir">Reservoir Constraints</a>: <code>add_reservoir_constraint</code>,</li>
+<li><a href="#04-modelling-pwl">Piecewise Linear Constraints</a>: Not officially part of
+CP-SAT, but we provide some free copy&amp;pasted code to do it.</li>
+</ul>
+<p><a name="04-modelling-circuit"></a></p>
+<h3 id="circuittour-constraints"><a class="header" href="#circuittour-constraints">Circuit/Tour-Constraints</a></h3>
+<p>Routes and tours are essential in addressing optimization challenges across
+various fields, far beyond traditional routing issues. For example, in DNA
+sequencing, optimizing the sequence in which DNA fragments are assembled is
+crucial, while in scientific research, methodically ordering the reconfiguration
+of experiments can greatly reduce operational costs and downtime. The
+<code>add_circuit</code> and <code>add_multiple_circuit</code> constraints in CP-SAT allow you to
+easily model various scenarios. These constraints extend beyond the classical
+<a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem">Traveling Salesman Problem (TSP)</a>,
+allowing for solutions where not every node needs to be visited and
+accommodating scenarios that require multiple disjoint sub-tours. This
+adaptability makes them invaluable for a broad spectrum of practical problems
+where the sequence and arrangement of operations critically impact efficiency
+and outcomes.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/optimal_tsp.png" alt="TSP Example"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/optimal_tsp.png" alt="TSP Example"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">The Traveling Salesman Problem (TSP) asks for the shortest possible route that visits every vertex exactly once and returns to the starting vertex.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The Traveling Salesman Problem is one of the most famous and well-studied
+combinatorial optimization problems. It is a classic example of a problem that
+is easy to understand, common in practice, but hard to solve. It also has a
+special place in the history of optimization, as many techniques that are now
+used generally were first developed for the TSP. If you have not done so yet, I
+recommend watching
+<a href="https://www.youtube.com/watch?v=5VjphFYQKj8">this talk by Bill Cook</a>, or even
+reading the book
+<a href="https://press.princeton.edu/books/paperback/9780691163529/in-pursuit-of-the-traveling-salesman">In Pursuit of the Traveling Salesman</a>.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>If your problem is specifically the Traveling Salesperson Problem (TSP), you
+might find the
+<a href="https://www.math.uwaterloo.ca/tsp/concorde.html">Concorde solver</a>
+particularly effective. For problems closely related to the TSP, a Mixed
+Integer Programming (MIP) solver may be more suitable, as many TSP variants
+yield strong linear programming relaxations that MIP solvers can efficiently
+exploit. Additionally, consider
+<a href="https://developers.google.com/optimization/routing">OR-Tools Routing</a> if
+routing constitutes a significant aspect of your problem. However, for
+scenarios where variants of the TSP are merely a component of a larger
+problem, utilizing CP-SAT with the <code>add_circuit</code> or <code>add_multiple_circuit</code>
+constraints can be very beneficial.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/tsp_bnb_improved.png" alt="TSP BnB Example"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/tsp_bnb_improved.png" alt="TSP BnB Example"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">This example shows why Mixed Integer Programming solvers are so good in solving the TSP. The linear relaxation (at the top) is already very close to the optimal solution. By branching, i.e., trying 0 and 1, on just two fractional variables, we not only find the optimal solution but can also prove optimality. The example was generated with the <a href="https://www.math.uwaterloo.ca/tsp/D3/bootQ.html">DIY TSP Solver</a>.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="add_circuit"><a class="header" href="#add_circuit"><code>add_circuit</code></a></h4>
+<p>The <code>add_circuit</code> constraint is utilized to solve circuit problems within
+directed graphs, even allowing loops. It operates by taking a list of triples
+<code>(u,v,var)</code>, where <code>u</code> and <code>v</code> denote the source and target vertices,
+respectively, and <code>var</code> is a Boolean variable that indicates if an edge is
+included in the solution. The constraint ensures that the edges marked as <code>True</code>
+form a single circuit visiting each vertex exactly once, aside from vertices
+with a loop set as <code>True</code>. Vertex indices should start at 0 and must not be
+skipped to avoid isolation and infeasibility in the circuit.</p>
+<p>Here is an example using the CP-SAT solver to address a directed Traveling
+Salesperson Problem (TSP):</p>
+<!-- snippet: advanced_modelling/circuit mode=compile -->
+<pre><code class="language-python">from ortools.sat.python import cp_model
+
+# Directed graph with weighted edges
+dgraph = {(0, 1): 13, (1, 0): 17, ...(2, 3): 27}
+
+# Initialize CP-SAT model
+model = cp_model.CpModel()
+
+# Boolean variables for each edge
+edge_vars = {(u, v): model.new_bool_var(f"e_{u}_{v}") for (u, v) in dgraph.keys()}
+
+# Circuit constraint for a single tour
+model.add_circuit([(u, v, var) for (u, v), var in edge_vars.items()])
+
+# Objective function to minimize total cost
+model.minimize(sum(dgraph[(u, v)] * x for (u, v), x in edge_vars.items()))
+
+# Solve model
+solver = cp_model.CpSolver()
+status = solver.solve(model)
+if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+    tour = [(u, v) for (u, v), x in edge_vars.items() if solver.value(x)]
+    print("Tour:", tour)
+
+# Output: [(0, 1), (2, 0), (3, 2), (1, 3)], i.e., 0 -&gt; 1 -&gt; 3 -&gt; 2 -&gt; 0
+</code></pre>
+<p>This constraint can be adapted for paths by adding a virtual enforced edge that
+closes the path into a circuit, such as <code>(3, 0, 1)</code> for a path from vertex 0 to
+vertex 3.</p>
+<h4 id="creative-usage-of-add_circuit"><a class="header" href="#creative-usage-of-add_circuit">Creative usage of <code>add_circuit</code></a></h4>
+<p>The <code>add_circuit</code> constraint can be creatively adapted to solve various related
+problems. While there are more efficient algorithms for solving the Shortest
+Path Problem, let us demonstrate how to adapt the <code>add_circuit</code> constraint for
+educational purposes.</p>
+<!-- snippet: advanced_modelling/shortest_path mode=compile -->
+<pre><code class="language-python">from ortools.sat.python import cp_model
+
+# Define a weighted, directed graph with edge costs
+dgraph = {(0, 1): 13, (1, 0): 17, ...(2, 3): 27}
+
+source_vertex = 0
+target_vertex = 3
+
+# Add zero-cost loops for vertices not being the source or target
+for v in [1, 2]:
+    dgraph[(v, v)] = 0
+
+# Initialize CP-SAT model and variables
+model = cp_model.CpModel()
+edge_vars = {(u, v): model.new_bool_var(f"e_{u}_{v}") for (u, v) in dgraph}
+
+# Define the circuit including a pseudo-edge from target to source
+circuit = [(u, v, var) for (u, v), var in edge_vars.items()] + [
+    (target_vertex, source_vertex, 1)
+]
+model.add_circuit(circuit)
+
+# Minimize total cost
+model.minimize(sum(dgraph[(u, v)] * x for (u, v), x in edge_vars.items()))
+
+# Solve and extract the path
+solver = cp_model.CpSolver()
+status = solver.solve(model)
+if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+    path = [(u, v) for (u, v), x in edge_vars.items() if solver.value(x) and u != v]
+    print("Path:", path)
+
+# Output: [(0, 1), (1, 3)], i.e., 0 -&gt; 1 -&gt; 3
+</code></pre>
+<p>This approach showcases the flexibility of the <code>add_circuit</code> constraint for
+various tour and path problems. Explore further examples:</p>
+<ul>
+<li><a href="https://github.com/d-krupke/cpsat-primer/blob/main/examples/add_circuit_budget.py">Budget constrained tours</a>:
+Optimize the largest possible tour within a specified budget.</li>
+</ul>
+<h4 id="add_multiple_circuit"><a class="header" href="#add_multiple_circuit"><code>add_multiple_circuit</code></a></h4>
+<p>When solving problems involving multiple trips starting from a depot, we can use
+the <code>add_multiple_circuit</code> constraint. This constraint is similar to
+<code>add_circuit</code> but explicitly allows the depot to be visited multiple times. Like
+<code>add_circuit</code>, the <code>add_multiple_circuit</code> constraint supports optional vertices
+through self-loops.</p>
+<p>This feature is particularly useful for modeling Vehicle Routing Problems (VRP),
+where multiple tours originate from a single depot. Usually, VRP includes
+additional constraints since, otherwise, returning to the depot unnecessarily is
+suboptimal. While duplicating the graph and applying <code>add_circuit</code> on each copy
+is an alternative, using <code>add_multiple_circuit</code> avoids the need for multiple
+graph copies and corresponding variable sets, allowing a single set of variables
+and edges.</p>
+<p>A disadvantage of this method is that expressing certain constraints, such as
+prohibiting two nodes from being visited during the same trip, becomes more
+complex since all trips share variables. Nevertheless, many constraints can
+still be modeled effectively, such as vehicle capacity in the Capacitated
+Vehicle Routing Problem (CVRP). The CVRP is a classical optimization problem in
+operations research and logistics, which involves determining the shortest
+possible set of routes for a fleet of identical vehicles starting and ending at
+a single depot (this can also be the same vehicle doing multiple trips). Each
+customer must be visited exactly once, with the constraint that the total demand
+serviced on each trip does not exceed the vehicle capacity.</p>
+<p>The following code illustrates implementing the CVRP using the
+<code>add_multiple_circuit</code> constraint by introducing an additional variable to track
+vehicle capacity at each vertex.</p>
+<pre><code class="language-python">from typing import Hashable
+import networkx as nx
+from ortools.sat.python import cp_model
+
+
+class CvrpMultiCircuit:
+    """CVRP via CP-SAT multi-circuit constraint."""
+
+    def __init__(
+        self,
+        graph: nx.Graph,
+        depot: Hashable,
+        capacity: int,
+        demand_label: str = "demand",
+        model: cp_model.CpModel | None = None,
+    ):
+        self.graph, self.depot = graph, depot
+        self.model = model or cp_model.CpModel()
+        self.capacity = capacity
+        self.demand_label = demand_label
+
+        # Vertex list with depot first
+        self.vertices = [depot] + [v for v in graph.nodes() if v != depot]
+        self.index = {v: i for i, v in enumerate(self.vertices)}
+
+        # Boolean arc variables for both directions
+        self.arc_vars = {
+            (i, j): self.model.new_bool_var(f"arc_{i}_{j}")
+            for u, v in graph.edges
+            for i, j in ((self.index[u], self.index[v]), (self.index[v], self.index[u]))
+        }
+        arcs = [(i, j, var) for (i, j), var in self.arc_vars.items()]
+
+        # Multi-circuit constraint
+        self.model.add_multiple_circuit(arcs)
+
+        # Capacity variables and constraints
+        self.cap_vars = [
+            self.model.new_int_var(0, capacity, f"cap_{i}")
+            for i in range(len(self.vertices))
+        ]
+        for i, j, var in arcs:
+            if j == 0:
+                continue
+            demand = graph.nodes[self.vertices[j]].get(demand_label, 0)
+            self.model.add(
+                self.cap_vars[j] &gt;= self.cap_vars[i] + demand
+            ).only_enforce_if(var)
+
+    def is_arc_used(self, u, v) -&gt; cp_model.BoolVarT:
+        return self.arc_vars[(self.index[u], self.index[v])]
+
+    def weight(self, label: str = "weight") -&gt; cp_model.LinearExprT:
+        return sum(
+            var * self.graph[self.vertices[i]][self.vertices[j]][label]
+            for (i, j), var in self.arc_vars.items()
+        )
+
+    def minimize_weight(self, label: str = "weight"):
+        self.model.minimize(self.weight(label=label))
+
+    def extract_tours(self, solver: cp_model.CpSolver) -&gt; list[list]:
+        # Build directed graph of selected arcs
+        dg = nx.DiGraph(
+            [
+                (self.vertices[i], self.vertices[j])
+                for (i, j), var in self.arc_vars.items()
+                if solver.value(var)
+            ]
+        )
+
+        # Eulerian circuit and split at depot
+        euler = nx.eulerian_circuit(dg, source=self.depot)
+        tours, curr = [], [self.depot]
+        for u, v in euler:
+            curr.append(v)
+            if v == self.depot:
+                tours.append(curr)
+                curr = [self.depot]
+        if len(curr) &gt; 1:
+            tours.append(curr)
+        return tours
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/cvrp_example.png" alt="CVRP Example"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/cvrp_example.png" alt="CVRP Example"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">The Capacitated Vehicle Routing Problem (CVRP) seeks the shortest possible routes that visit every vertex exactly once and return to the starting vertex. The depot acts as the starting and ending point of each tour. The example graph is weighted by roughly its geometric distance, with a vehicle capacity constraint set to 15.</td></tr>
+</tbody>
+</table>
+</div>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Although the <code>add_multiple_circuit</code> constraint enables additional LNS
+strategies and may improve lower bounds, using the standard
+Miller-Tucker-Zemlin (MTZ) formulation can sometimes be more efficient for the
+CVRP. Both methods outperform the use of <code>add_circuit</code> on multiple graph
+copies. Implementations for all three CVRP modeling strategies can be found
+<a href="https://github.com/d-krupke/cpsat-primer/blob/main/examples/cvrp/">here</a>.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h4 id="performance-of-add_circuit-for-the-tsp"><a class="header" href="#performance-of-add_circuit-for-the-tsp">Performance of <code>add_circuit</code> for the TSP</a></h4>
+<p>The table below displays the performance of the CP-SAT solver on various
+instances of the TSPLIB, using the <code>add_circuit</code> constraint, under a 90-second
+time limit. The performance can be considered reasonable, but can be easily
+beaten by a Mixed Integer Programming solver.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Instance</th><th style="text-align: right"># vertices</th><th style="text-align: right">runtime</th><th style="text-align: right">lower bound</th><th style="text-align: right">objective</th><th style="text-align: right">opt. gap</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">att48</td><td style="text-align: right">48</td><td style="text-align: right">0.47</td><td style="text-align: right">33522</td><td style="text-align: right">33522</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">eil51</td><td style="text-align: right">51</td><td style="text-align: right">0.69</td><td style="text-align: right">426</td><td style="text-align: right">426</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">st70</td><td style="text-align: right">70</td><td style="text-align: right">0.8</td><td style="text-align: right">675</td><td style="text-align: right">675</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">eil76</td><td style="text-align: right">76</td><td style="text-align: right">2.49</td><td style="text-align: right">538</td><td style="text-align: right">538</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">pr76</td><td style="text-align: right">76</td><td style="text-align: right">54.36</td><td style="text-align: right">108159</td><td style="text-align: right">108159</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">kroD100</td><td style="text-align: right">100</td><td style="text-align: right">9.72</td><td style="text-align: right">21294</td><td style="text-align: right">21294</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">kroC100</td><td style="text-align: right">100</td><td style="text-align: right">5.57</td><td style="text-align: right">20749</td><td style="text-align: right">20749</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">kroB100</td><td style="text-align: right">100</td><td style="text-align: right">6.2</td><td style="text-align: right">22141</td><td style="text-align: right">22141</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">kroE100</td><td style="text-align: right">100</td><td style="text-align: right">9.06</td><td style="text-align: right">22049</td><td style="text-align: right">22068</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">kroA100</td><td style="text-align: right">100</td><td style="text-align: right">8.41</td><td style="text-align: right">21282</td><td style="text-align: right">21282</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">eil101</td><td style="text-align: right">101</td><td style="text-align: right">2.24</td><td style="text-align: right">629</td><td style="text-align: right">629</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">lin105</td><td style="text-align: right">105</td><td style="text-align: right">1.37</td><td style="text-align: right">14379</td><td style="text-align: right">14379</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">pr107</td><td style="text-align: right">107</td><td style="text-align: right">1.2</td><td style="text-align: right">44303</td><td style="text-align: right">44303</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">pr124</td><td style="text-align: right">124</td><td style="text-align: right">33.8</td><td style="text-align: right">59009</td><td style="text-align: right">59030</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">pr136</td><td style="text-align: right">136</td><td style="text-align: right">35.98</td><td style="text-align: right">96767</td><td style="text-align: right">96861</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">pr144</td><td style="text-align: right">144</td><td style="text-align: right">21.27</td><td style="text-align: right">58534</td><td style="text-align: right">58571</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">kroB150</td><td style="text-align: right">150</td><td style="text-align: right">58.44</td><td style="text-align: right">26130</td><td style="text-align: right">26130</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">kroA150</td><td style="text-align: right">150</td><td style="text-align: right">90.94</td><td style="text-align: right">26498</td><td style="text-align: right">26977</td><td style="text-align: right">2%</td></tr>
+<tr><td style="text-align: left">pr152</td><td style="text-align: right">152</td><td style="text-align: right">15.28</td><td style="text-align: right">73682</td><td style="text-align: right">73682</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">kroA200</td><td style="text-align: right">200</td><td style="text-align: right">90.99</td><td style="text-align: right">29209</td><td style="text-align: right">29459</td><td style="text-align: right">1%</td></tr>
+<tr><td style="text-align: left">kroB200</td><td style="text-align: right">200</td><td style="text-align: right">31.69</td><td style="text-align: right">29437</td><td style="text-align: right">29437</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">pr226</td><td style="text-align: right">226</td><td style="text-align: right">74.61</td><td style="text-align: right">80369</td><td style="text-align: right">80369</td><td style="text-align: right">0</td></tr>
+<tr><td style="text-align: left">gil262</td><td style="text-align: right">262</td><td style="text-align: right">91.58</td><td style="text-align: right">2365</td><td style="text-align: right">2416</td><td style="text-align: right">2%</td></tr>
+<tr><td style="text-align: left">pr264</td><td style="text-align: right">264</td><td style="text-align: right">92.03</td><td style="text-align: right">49121</td><td style="text-align: right">49512</td><td style="text-align: right">1%</td></tr>
+<tr><td style="text-align: left">pr299</td><td style="text-align: right">299</td><td style="text-align: right">92.18</td><td style="text-align: right">47709</td><td style="text-align: right">49217</td><td style="text-align: right">3%</td></tr>
+<tr><td style="text-align: left">linhp318</td><td style="text-align: right">318</td><td style="text-align: right">92.45</td><td style="text-align: right">41915</td><td style="text-align: right">52032</td><td style="text-align: right">19%</td></tr>
+<tr><td style="text-align: left">lin318</td><td style="text-align: right">318</td><td style="text-align: right">92.43</td><td style="text-align: right">41915</td><td style="text-align: right">52025</td><td style="text-align: right">19%</td></tr>
+<tr><td style="text-align: left">pr439</td><td style="text-align: right">439</td><td style="text-align: right">94.22</td><td style="text-align: right">105610</td><td style="text-align: right">163452</td><td style="text-align: right">35%</td></tr>
+</tbody>
+</table>
+</div>
+<p>There are two prominent formulations to model the Traveling Salesman Problem
+(TSP) without an <code>add_circuit</code> constraint: the
+<a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem#Dantzig%E2%80%93Fulkerson%E2%80%93Johnson_formulation">Dantzig-Fulkerson-Johnson (DFJ) formulation</a>
+and the
+<a href="https://en.wikipedia.org/wiki/Travelling_salesman_problem#Miller%E2%80%93Tucker%E2%80%93Zemlin_formulation[21]">Miller-Tucker-Zemlin (MTZ) formulation</a>.
+The DFJ formulation is generally regarded as more efficient due to its stronger
+linear relaxation. However, it requires lazy constraints, which are not
+supported by the CP-SAT solver. When implemented without lazy constraints, the
+performance of the DFJ formulation is comparable to that of the MTZ formulation
+in CP-SAT. Nevertheless, both formulations perform significantly worse than the
+<code>add_circuit</code> constraint. This indicates the superiority of using the
+<code>add_circuit</code> constraint for handling tours and paths in such problems. Unlike
+end users, the <code>add_circuit</code> constraint can utilize lazy constraints internally,
+offering a substantial advantage in solving the TSP.</p>
+<p><a name="04-modelling-intervals"></a></p>
+<h3 id="scheduling-and-packing-with-intervals"><a class="header" href="#scheduling-and-packing-with-intervals">Scheduling and Packing with Intervals</a></h3>
+<p>A special case of variables are the interval variables, that allow to model
+intervals, i.e., a span of some length with a start and an end. There are fixed
+length intervals, flexible length intervals, and optional intervals to model
+various use cases. These intervals become interesting in combination with the
+no-overlap constraints for 1D and 2D. We can use this for geometric packing
+problems, scheduling problems, and many other problems, where we have to prevent
+overlaps between intervals. These variables are special because they are
+actually not a variable, but a container that bounds separately defined start,
+length, and end variables.</p>
+<p>There are four types of interval variables: <code>new_interval_var</code>,
+<code>new_fixed_size_interval_var</code>, <code>new_optional_interval_var</code>, and
+<code>new_optional_fixed_size_interval_var</code>. The <code>new_optional_interval_var</code> is the
+most expressive but also the most expensive, while <code>new_fixed_size_interval_var</code>
+is the least expressive and the easiest to optimize. All four types take a
+<code>start=</code> variable. Intervals with <code>fixed_size</code> in their name require a constant
+<code>size=</code> argument defining the interval length. Otherwise, the <code>size=</code> argument
+can be a variable in combination with an <code>end=</code> variable, which complicates the
+solution. Intervals with <code>optional</code> in their name include an <code>is_present=</code>
+argument, a boolean indicating if the interval is present. The no-overlap
+constraints, discussed later, apply only to intervals that are present, allowing
+for modeling problems with multiple resources or optional tasks. Instead of a
+pure integer variable, all arguments also accept an affine expression, e.g.,
+<code>start=5*start_var+3</code>.</p>
+<!-- snippet: advanced_modelling/intervals -->
+<pre><code class="language-python">model = cp_model.CpModel()
+
+start_var = model.new_int_var(0, 100, "start")
+length_var = model.new_int_var(10, 20, "length")
+end_var = model.new_int_var(0, 100, "end")
+is_present_var = model.new_bool_var("is_present")
+
+# creating an interval whose length can be influenced by a variable (more expensive)
+flexible_interval = model.new_interval_var(
+    start=start_var, size=length_var, end=end_var, name="flexible_interval"
+)
+
+# creating an interval of fixed length
+fixed_interval = model.new_fixed_size_interval_var(
+    start=start_var,
+    size=10,  # needs to be a constant
+    name="fixed_interval",
+)
+
+# creating an interval that can be present or not and whose length can be influenced by a variable (most expensive)
+optional_interval = model.new_optional_interval_var(
+    start=start_var,
+    size=length_var,
+    end=end_var,
+    is_present=is_present_var,
+    name="optional_interval",
+)
+
+# creating an interval that can be present or not
+optional_fixed_interval = model.new_optional_fixed_size_interval_var(
+    start=start_var,
+    size=10,  # needs to be a constant
+    is_present=is_present_var,
+    name="optional_fixed_interval",
+)
+</code></pre>
+<p>These interval variables are not useful on their own, as we could have easily
+achieved the same with a simple linear constraint. However, CP-SAT provides
+special constraints for these interval variables, that would actually be much
+harder to model by hand and are also much more efficient.</p>
+<p>CP-SAT offers the following three constraints for intervals:
+<code>add_no_overlap</code>,<code>add_no_overlap_2d</code>, <code>add_cumulative</code>. <code>add_no_overlap</code> is used
+to prevent overlaps between intervals on a single dimension, e.g., time.
+<code>add_no_overlap_2d</code> is used to prevent overlaps between intervals on two
+dimensions, e.g., for packing rectangles. <code>add_cumulative</code> is used to model a
+resource constraint, where the sum of the demands of the overlapping intervals
+must not exceed the capacity of the resource.</p>
+<p>The <code>add_no_overlap</code> constraints takes a list of (optional) interval variables
+and ensures that no two present intervals overlap.</p>
+<!-- snippet: advanced_modelling/no_overlap requires=advanced_modelling/intervals -->
+<pre><code class="language-python"># Changed in ortools 9.15: was add_no_overlap(interval_vars=[...])
+model.add_no_overlap(
+    intervals=[
+        flexible_interval,
+        fixed_interval,
+        optional_interval,
+        optional_fixed_interval,
+        # ...
+    ]
+)
+</code></pre>
+<p>The <code>add_no_overlap_2d</code> constraints takes two lists of (optional) interval and
+ensures that for every <code>i</code> and <code>j</code> either <code>x_intervals[i]</code> and <code>x_intervals[j]</code>
+or <code>y_intervals[i]</code> and <code>y_intervals[j]</code> do not overlap. Thus, both lists must
+have the same length as <code>x_intervals[i]</code> and <code>y_intervals[i]</code> are considered
+belonging together. If either <code>x_intervals[i]</code> or <code>y_intervals[i]</code> are optional,
+the whole object is optional.</p>
+<!-- snippet: advanced_modelling/no_overlap_2d requires=advanced_modelling/intervals -->
+<pre><code class="language-python">model.add_no_overlap_2d(
+    x_intervals=[
+        flexible_interval,
+        fixed_interval,
+        optional_interval,
+        optional_fixed_interval,
+        # ...
+    ],
+    y_intervals=[
+        flexible_interval,
+        fixed_interval,
+        optional_interval,
+        optional_fixed_interval,
+        # ...
+    ],
+)
+</code></pre>
+<p>The <code>add_cumulative</code> constraint is used to model a resource constraint, where
+the sum of the demands of the overlapping intervals must not exceed the capacity
+of the resource. An example could be scheduling the usage of certain energy
+intensive machines, where the sum of the energy demands must not exceed the
+capacity of the power grid. It takes a list of intervals, a list of demands, and
+a capacity variable. The list of demands must have the same length as the list
+of intervals, as the demands of the intervals are matched by index. As capacity
+and demands can be variables (or affine expressions), quite complex resource
+constraints can be modeled.</p>
+<!-- snippet: advanced_modelling/cumulative requires=advanced_modelling/intervals -->
+<pre><code class="language-python">demand_vars = [model.new_int_var(1, 10, f"demand_{i}") for i in range(4)]
+capacity_var = model.new_int_var(1, 100, "capacity")
+model.add_cumulative(
+    intervals=[
+        flexible_interval,
+        fixed_interval,
+        optional_interval,
+        optional_fixed_interval,
+    ],
+    demands=demand_vars,
+    capacity=capacity_var,
+)
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Do not directly jump to intervals when you have a scheduling problem.
+Intervals are great if you actually have a somewhat continuous time or space
+that you need to schedule. If you have a more discrete problem, such as a
+scheduling problem with a fixed number of slots, you can often model this
+problem much more efficiently using simple Boolean variables and constraints.
+Especially if you can use domain knowledge to find clusters of meetings that
+cannot overlap, this can be much more efficient. If the scheduling is
+dominated by the transitions, your scheduling problem may actually be a
+routing problems, for which the <code>add_circuit</code> constraint is more suitable.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>Let us examine a few examples of how to use these constraints effectively.</p>
+<h4 id="scheduling-for-a-conference-room-with-intervals"><a class="header" href="#scheduling-for-a-conference-room-with-intervals">Scheduling for a Conference Room with Intervals</a></h4>
+<p>Assume we have a conference room and need to schedule several meetings. Each
+meeting has a fixed length and a range of possible start times. The time slots
+are in 5-minute intervals starting at 8:00 AM and ending at 6:00 PM. Thus, there
+are \( 10 \times 12 = 120 \) time slots, and we can use a simple integer variable to
+model the start time. With fixed meeting lengths, we can use the
+<code>new_fixed_size_interval_var</code> to model the intervals. The <code>add_no_overlap</code>
+constraint ensures no two meetings overlap, and domains for the start time can
+model the range of possible start times.</p>
+<p>To handle input data, let us define a <code>namedtuple</code> to store the meeting and two
+functions to convert between time and index.</p>
+<!-- snippet: advanced_modelling/meeting_helpers -->
+<pre><code class="language-python">from collections import namedtuple
+
+
+# Convert time to index and back
+def t_to_idx(hour, minute):
+    return (hour - 8) * 12 + minute // 5
+
+
+def idx_to_t(time_idx):
+    hour = 8 + time_idx // 12
+    minute = (time_idx % 12) * 5
+    return f"{hour}:{minute:02d}"
+
+
+# Define meeting information using namedtuples
+MeetingInfo = namedtuple("MeetingInfo", ["start_times", "duration"])
+</code></pre>
+<p>Then let us create a few meetings we want to schedule.</p>
+<!-- snippet: advanced_modelling/meetings requires=advanced_modelling/meeting_helpers -->
+<pre><code class="language-python"># Meeting definitions
+meetings = {
+    "meeting_a": MeetingInfo(
+        start_times=[
+            [t_to_idx(8, 0), t_to_idx(12, 0)],
+            [t_to_idx(16, 0), t_to_idx(17, 0)],
+        ],
+        duration=120 // 5,  # 2 hours
+    ),
+    "meeting_b": MeetingInfo(
+        start_times=[
+            [t_to_idx(10, 0), t_to_idx(12, 0)],
+        ],
+        duration=30 // 5,  # 30 minutes
+    ),
+    "meeting_c": MeetingInfo(
+        start_times=[
+            [t_to_idx(16, 0), t_to_idx(17, 0)],
+        ],
+        duration=15 // 5,  # 15 minutes
+    ),
+    "meeting_d": MeetingInfo(
+        start_times=[
+            [t_to_idx(8, 0), t_to_idx(10, 0)],
+            [t_to_idx(12, 0), t_to_idx(14, 0)],
+        ],
+        duration=60 // 5,  # 1 hour
+    ),
+}
+</code></pre>
+<p>Now we can create the CP-SAT model and add the intervals and constraints.</p>
+<!-- snippet: advanced_modelling/meeting_model requires=advanced_modelling/meetings -->
+<pre><code class="language-python"># Create a new CP-SAT model
+model = cp_model.CpModel()
+
+# Create start time variables for each meeting
+start_time_vars = {
+    meeting_name: model.new_int_var_from_domain(
+        cp_model.Domain.from_intervals(meeting_info.start_times),
+        f"start_{meeting_name}",
+    )
+    for meeting_name, meeting_info in meetings.items()
+}
+
+# Create interval variables for each meeting
+interval_vars = {
+    meeting_name: model.new_fixed_size_interval_var(
+        start=start_time_vars[meeting_name],
+        size=meeting_info.duration,
+        name=f"interval_{meeting_name}",
+    )
+    for meeting_name, meeting_info in meetings.items()
+}
+
+# Ensure that now two meetings overlap
+model.add_no_overlap(list(interval_vars.values()))
+</code></pre>
+<p>And finally, we can solve the model and extract the solution.</p>
+<!-- snippet: advanced_modelling/meeting_solution requires=advanced_modelling/meeting_model -->
+<pre><code class="language-python"># Solve the model
+solver = cp_model.CpSolver()
+status = solver.solve(model)
+
+# Extract and print the solution
+scheduled_times = {}
+if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+    for meeting_name in meetings:
+        start_time = solver.value(start_time_vars[meeting_name])
+        scheduled_times[meeting_name] = start_time
+        print(f"{meeting_name} starts at {idx_to_t(start_time)}")
+else:
+    print("No feasible solution found.")
+</code></pre>
+<p>Doing some quick magic with matplotlib, we can visualize the schedule.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/scheduling_example.png" alt="Schedule"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/scheduling_example.png" alt="Schedule"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">A possible non-overlapping schedule for the above example. The instance is quite simple, but you could try adding some more meetings.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="scheduling-for-multiple-resources-with-optional-intervals"><a class="header" href="#scheduling-for-multiple-resources-with-optional-intervals">Scheduling for Multiple Resources with Optional Intervals</a></h4>
+<p>Now, imagine we have multiple resources, such as multiple conference rooms, and
+we need to schedule the meetings such that no two meetings overlap in the same
+room. This can be modeled with optional intervals, where the intervals exist
+only if the meeting is scheduled in the room. The <code>add_no_overlap</code> constraint
+ensures that no two meetings overlap in the same room.</p>
+<p>Because we now have two rooms, we need to create a more challenging instance
+first. Otherwise, the solver may not need to use both rooms. We do this by
+simply adding more and longer meetings.</p>
+<pre><code class="language-python"># Meeting definitions
+meetings = {
+    "meeting_a": MeetingInfo(
+        start_times=[
+            [t_to_idx(8, 0), t_to_idx(12, 0)],
+            [t_to_idx(16, 0), t_to_idx(16, 0)],
+        ],
+        duration=120 // 5,
+    ),
+    "meeting_b": MeetingInfo(
+        start_times=[[t_to_idx(10, 0), t_to_idx(12, 0)]], duration=240 // 5
+    ),
+    "meeting_c": MeetingInfo(
+        start_times=[[t_to_idx(16, 0), t_to_idx(17, 0)]], duration=30 // 5
+    ),
+    "meeting_d": MeetingInfo(
+        start_times=[
+            [t_to_idx(8, 0), t_to_idx(10, 0)],
+            [t_to_idx(12, 0), t_to_idx(14, 0)],
+        ],
+        duration=60 // 5,
+    ),
+    "meeting_e": MeetingInfo(
+        start_times=[[t_to_idx(10, 0), t_to_idx(12, 0)]], duration=120 // 5
+    ),
+    "meeting_f": MeetingInfo(
+        start_times=[[t_to_idx(14, 0), t_to_idx(14, 0)]], duration=240 // 5
+    ),
+    "meeting_g": MeetingInfo(
+        start_times=[[t_to_idx(14, 0), t_to_idx(16, 0)]], duration=120 // 5
+    ),
+}
+</code></pre>
+<p>This time, we need to create an interval variable for each room and meeting, as
+well as a Boolean variable indicating if the meeting is scheduled in the room.
+We cannot use the same interval variable for multiple rooms, as otherwise the
+interval would be present in both rooms.</p>
+<pre><code class="language-python"># Create the model
+model = cp_model.CpModel()
+
+# Create start time and room variables
+start_time_vars = {
+    name: model.new_int_var_from_domain(
+        cp_model.Domain.from_intervals(info.start_times), f"start_{name}"
+    )
+    for name, info in meetings.items()
+}
+
+rooms = ["room_a", "room_b"]
+room_vars = {
+    name: {room: model.new_bool_var(f"{name}_in_{room}") for room in rooms}
+    for name in meetings
+}
+
+# Create interval variables and add no-overlap constraint
+interval_vars = {
+    name: {
+        # We need a separate interval for each room
+        room: model.new_optional_fixed_size_interval_var(
+            start=start_time_vars[name],
+            size=info.duration,
+            is_present=room_vars[name][room],
+            name=f"interval_{name}_in_{room}",
+        )
+        for room in rooms
+    }
+    for name, info in meetings.items()
+}
+</code></pre>
+<p>Now we can enforce that each meeting is assigned to exactly one room and that
+there is no overlap between meetings in the same room.</p>
+<pre><code class="language-python"># Ensure each meeting is assigned to exactly one room
+for name, room_dict in room_vars.items():
+    model.add_exactly_one(room_dict.values())
+
+for room in rooms:
+    model.add_no_overlap([interval_vars[name][room] for name in meetings])
+</code></pre>
+<p>Again, doing some quick magic with matplotlib, we get the following schedule.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/scheduling_multiple_resources.png" alt="Schedule multiple rooms"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/scheduling_multiple_resources.png" alt="Schedule multiple rooms"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">A possible non-overlapping schedule for the above example with multiple rooms.</td></tr>
+</tbody>
+</table>
+</div>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>You could easily extend this model to schedule as many meetings as possible
+using an objective function. You could also maximize the distance between two
+meetings by using a variable size interval. This would be a good exercise to
+try.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h4 id="packing-rectangles-without-overlaps"><a class="header" href="#packing-rectangles-without-overlaps">Packing rectangles without overlaps</a></h4>
+<p>Let us examine how to check if a set of rectangles can be packed into a
+container without overlaps. This is a common problem in logistics, where boxes
+must be packed into a container, or in cutting stock problems, where pieces are
+cut from a larger material.</p>
+<p>First, we define namedtuples for the rectangles and the container.</p>
+<pre><code class="language-python">from collections import namedtuple
+
+# Define namedtuples for rectangles and container
+Rectangle = namedtuple("Rectangle", ["width", "height"])
+Container = namedtuple("Container", ["width", "height"])
+
+# Example usage
+rectangles = [Rectangle(width=2, height=3), Rectangle(width=4, height=5)]
+container = Container(width=10, height=10)
+</code></pre>
+<p>Next, we create variables for the bottom-left corners of the rectangles. These
+variables are constrained to ensure the rectangles remain within the container.</p>
+<pre><code class="language-python">model = cp_model.CpModel()
+
+# Create variables for the bottom-left corners of the rectangles
+x_vars = [
+    model.new_int_var(0, container.width - box.width, name=f"x1_{i}")
+    for i, box in enumerate(rectangles)
+]
+y_vars = [
+    model.new_int_var(0, container.height - box.height, name=f"y1_{i}")
+    for i, box in enumerate(rectangles)
+]
+</code></pre>
+<p>Next, we create interval variables for each rectangle. The start of these
+intervals corresponds to the bottom-left corner, and the size is the width or
+height of the rectangle. We use the <code>add_no_overlap_2d</code> constraint to ensure
+that no two rectangles overlap.</p>
+<pre><code class="language-python"># Create interval variables representing the width and height of the rectangles
+x_interval_vars = [
+    model.new_fixed_size_interval_var(
+        start=x_vars[i], size=box.width, name=f"x_interval_{i}"
+    )
+    for i, box in enumerate(rectangles)
+]
+y_interval_vars = [
+    model.new_fixed_size_interval_var(
+        start=y_vars[i], size=box.height, name=f"y_interval_{i}"
+    )
+    for i, box in enumerate(rectangles)
+]
+
+# Ensure no two rectangles overlap
+model.add_no_overlap_2d(x_interval_vars, y_interval_vars)
+</code></pre>
+<p>The optional intervals with flexible length allow us to model rotations and find
+the largest possible packing. The code may appear complex, but it remains
+straightforward considering the problem’s complexity.</p>
+<p>First, we define namedtuples for the rectangles and the container.</p>
+<pre><code class="language-python">from collections import namedtuple
+from ortools.sat.python import cp_model
+
+# Define namedtuples for rectangles and container
+Rectangle = namedtuple("Rectangle", ["width", "height", "value"])
+Container = namedtuple("Container", ["width", "height"])
+
+# Example usage
+rectangles = [
+    Rectangle(width=2, height=3, value=1),
+    Rectangle(width=4, height=5, value=1),
+]
+container = Container(width=10, height=10)
+</code></pre>
+<p>Next, we create variables for the coordinates of the rectangles. This includes
+variables for the bottom-left and top-right corners, as well as a boolean
+variable to indicate if a rectangle is rotated.</p>
+<pre><code class="language-python">model = cp_model.CpModel()
+
+# Create variables for the bottom-left and top-right corners of the rectangles
+bottom_left_x_vars = [
+    model.new_int_var(0, container.width, name=f"x1_{i}")
+    for i, box in enumerate(rectangles)
+]
+bottom_left_y_vars = [
+    model.new_int_var(0, container.height, name=f"y1_{i}")
+    for i, box in enumerate(rectangles)
+]
+upper_right_x_vars = [
+    model.new_int_var(0, container.width, name=f"x2_{i}")
+    for i, box in enumerate(rectangles)
+]
+upper_right_y_vars = [
+    model.new_int_var(0, container.height, name=f"y2_{i}")
+    for i, box in enumerate(rectangles)
+]
+
+# Create variables to indicate if a rectangle is rotated
+rotated_vars = [model.new_bool_var(f"rotated_{i}") for i in range(len(rectangles))]
+</code></pre>
+<p>We then create variables for the width and height of each rectangle, adjusting
+for rotation. Constraints ensure these variables are set correctly based on
+whether the rectangle is rotated.</p>
+<pre><code class="language-python"># Create variables for the width and height, adjusted for rotation
+width_vars = []
+height_vars = []
+for i, box in enumerate(rectangles):
+    domain = cp_model.Domain.from_values([box.width, box.height])
+    width_vars.append(model.new_int_var_from_domain(domain, name=f"width_{i}"))
+    height_vars.append(model.new_int_var_from_domain(domain, name=f"height_{i}"))
+    # There are two possible assignments for width and height
+    model.add_allowed_assignments(
+        [width_vars[i], height_vars[i], rotated_vars[i]],
+        [(box.width, box.height, 0), (box.height, box.width, 1)],
+    )
+</code></pre>
+<p>Next, we create a boolean variable indicating if a rectangle is packed or not,
+and then interval variables representing its occupied space in the container.
+These intervals are used to enforce the no-overlap constraint.</p>
+<pre><code class="language-python"># Create variables indicating if a rectangle is packed
+packed_vars = [model.new_bool_var(f"packed_{i}") for i in range(len(rectangles))]
+
+# Create interval variables representing the width and height of the rectangles
+x_interval_vars = [
+    model.new_optional_interval_var(
+        start=bottom_left_x_vars[i],
+        size=width_vars[i],
+        is_present=packed_vars[i],
+        end=upper_right_x_vars[i],
+        name=f"x_interval_{i}",
+    )
+    for i, box in enumerate(rectangles)
+]
+y_interval_vars = [
+    model.new_optional_interval_var(
+        start=bottom_left_y_vars[i],
+        size=height_vars[i],
+        is_present=packed_vars[i],
+        end=upper_right_y_vars[i],
+        name=f"y_interval_{i}",
+    )
+    for i, box in enumerate(rectangles)
+]
+
+# Ensure no two rectangles overlap
+model.add_no_overlap_2d(x_interval_vars, y_interval_vars)
+</code></pre>
+<p>Finally, we maximize the number of packed rectangles by defining an objective
+function.</p>
+<pre><code class="language-python"># Maximize the number of packed rectangles
+model.maximize(sum(box.value * x for x, box in zip(packed_vars, rectangles)))
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/dense_packing.png" alt="./images/dense_packing.png"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/dense_packing.png" alt="./images/dense_packing.png"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">This dense packing was found by CP-SAT in less than 0.3s, which is quite impressive and seems to be more efficient than a naive Gurobi implementation.</td></tr>
+</tbody>
+</table>
+</div>
+<p>You can find the full code here:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center">Problem Variant</th><th style="text-align: center">Code</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Deciding feasibility of packing rectangles without rotations</td><td style="text-align: center"><a href="https://github.com/d-krupke/cpsat-primer/blob/main/evaluations/packing/solver/packing_wo_rotations.py">./evaluations/packing/solver/packing_wo_rotations.py</a></td></tr>
+<tr><td style="text-align: center">Finding the largest possible packing of rectangles without rotations</td><td style="text-align: center"><a href="https://github.com/d-krupke/cpsat-primer/blob/main/evaluations/packing/solver/knapsack_wo_rotations.py">./evaluations/packing/solver/knapsack_wo_rotations.py</a></td></tr>
+<tr><td style="text-align: center">Deciding feasibility of packing rectangles with rotations</td><td style="text-align: center"><a href="https://github.com/d-krupke/cpsat-primer/blob/main/evaluations/packing/solver/packing_with_rotations.py">./evaluations/packing/solver/packing_with_rotations.py</a></td></tr>
+<tr><td style="text-align: center">Finding the largest possible packing of rectangles with rotations</td><td style="text-align: center"><a href="https://github.com/d-krupke/cpsat-primer/blob/main/evaluations/packing/solver/knapsack_with_rotations.py">./evaluations/packing/solver/knapsack_with_rotations.py</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>CP-SAT is good at finding a feasible packing, but incapable of proving
+infeasibility in most cases. When using the knapsack variant, it can still pack
+most of the rectangles even for the larger instances.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/packing_plot_solved.png" alt="./images/packing_plot_solved.png"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/packing_plot_solved.png" alt="./images/packing_plot_solved.png"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">The number of solved instances for the packing problem (90s time limit). Rotations make things slightly more difficult. None of the used instances were proved infeasible.</td></tr>
+<tr><td style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/packing_percentage.png" alt="./images/packing_percentage.png"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/packing_percentage.png" alt="./images/packing_percentage.png"></span></label></td></tr>
+<tr><td style="text-align: center">However, CP-SAT is able to pack nearly all rectangles even for the largest instances.</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="resolution-and-parameters"><a class="header" href="#resolution-and-parameters">Resolution and Parameters</a></h4>
+<p>In earlier versions of CP-SAT, the performance of no-overlap constraints was
+greatly influenced by the resolution. This impact has evolved, yet it remains
+somewhat inconsistent. In a notebook example, I explored how resolution affects
+the execution time of the no-overlap constraint in versions 9.3 and 9.8 of
+CP-SAT. For version 9.3, there is a noticeable increase in execution time as the
+resolution grows. Conversely, in version 9.8, execution time actually reduces
+when the resolution is higher, a finding supported by repeated tests. This
+unexpected behavior suggests that the performance of CP-SAT regarding no-overlap
+constraints has not stabilized and may continue to vary in upcoming versions.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Resolution</th><th>Runtime (CP-SAT 9.3)</th><th>Runtime (CP-SAT 9.8)</th></tr>
+</thead>
+<tbody>
+<tr><td>1x</td><td>0.02s</td><td>0.03s</td></tr>
+<tr><td>10x</td><td>0.7s</td><td>0.02s</td></tr>
+<tr><td>100x</td><td>7.6s</td><td>1.1s</td></tr>
+<tr><td>1000x</td><td>75s</td><td>40.3s</td></tr>
+<tr><td>10_000x</td><td>&gt;15min</td><td>0.4s</td></tr>
+</tbody>
+</table>
+</div>
+<p><a href="https://github.com/d-krupke/cpsat-primer/blob/main/examples/add_no_overlap_2d.ipynb">This notebook</a>
+was used to create the table above.</p>
+<p>However, while playing around with less documented features, I noticed that the
+performance for the older version can be improved drastically with the following
+parameters:</p>
+<pre><code class="language-python">solver.parameters.use_energetic_reasoning_in_no_overlap_2d = True
+solver.parameters.use_timetabling_in_no_overlap_2d = True
+solver.parameters.use_pairwise_reasoning_in_no_overlap_2d = True
+</code></pre>
+<p>With the latest version of CP-SAT, I did not notice a significant difference in
+performance when using these parameters.</p>
+<p><a name="04-modelling-automaton"></a></p>
+<h3 id="automaton-constraints"><a class="header" href="#automaton-constraints">Automaton Constraints</a></h3>
+<p>Automaton constraints model finite state machines, enabling the representation
+of feasible transitions between states. This is particularly useful in software
+verification, where it is essential to ensure that a program follows a specified
+sequence of states. Given the critical importance of verification in research,
+there is likely a dedicated audience that appreciates this constraint. However,
+others may prefer to proceed to the next section.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/automaton.png" alt="Automaton Example"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/automaton.png" alt="Automaton Example"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">An example of a finite state machine with four states and seven transitions. State 0 is the initial state, and state 3 is the final state.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The automaton operates as follows: We have a list of integer variables
+<code>transition_variables</code> that represent the transition values. Starting from the
+<code>starting_state</code>, the next state is determined by the transition triple
+<code>(state, transition_value, next_state)</code> matching the first transition variable.
+If no such triple is found, the model is infeasible. This process repeats for
+each subsequent transition variable. It is crucial that the final transition
+leads to a final state (possibly via a loop); otherwise, the model remains
+infeasible.</p>
+<p>The state machine from the example can be modeled as follows:</p>
+<!-- snippet: advanced_modelling/automaton -->
+<pre><code class="language-python">model = cp_model.CpModel()
+
+transition_variables = [model.new_int_var(0, 2, f"transition_{i}") for i in range(4)]
+transition_triples = [
+    (0, 0, 1),  # If in state 0 and the transition value is 0, go to state 1
+    (1, 0, 1),  # If in state 1 and the transition value is 0, stay in state 1
+    (1, 1, 2),  # If in state 1 and the transition value is 1, go to state 2
+    (2, 0, 0),  # If in state 2 and the transition value is 0, go to state 0
+    (2, 1, 1),  # If in state 2 and the transition value is 1, go to state 1
+    (2, 2, 3),  # If in state 2 and the transition value is 2, go to state 3
+    (3, 0, 3),  # If in state 3 and the transition value is 0, stay in state 3
+]
+
+model.add_automaton(
+    transition_variables,
+    starting_state=0,
+    final_states=[3],
+    transition_triples=transition_triples,
+)
+</code></pre>
+<p>The assignment <code>[0, 1, 2, 0]</code> would be a feasible solution for this model,
+whereas the assignment <code>[1, 0, 1, 2]</code> would be infeasible because state 0 has no
+transition for value 1. Similarly, the assignment <code>[0, 0, 1, 1]</code> would be
+infeasible as it does not end in a final state.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/book_platypus.webp" alt="book_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>The automaton constraint is for example used in this
+<a href="https://arxiv.org/pdf/2410.11981">paper</a> to model Parallel Batch Scheduling
+With Incompatible Job Families.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p><a name="04-modelling-reservoir"></a></p>
+<h3 id="reservoir-constraints"><a class="header" href="#reservoir-constraints">Reservoir Constraints</a></h3>
+<p>Sometimes, we need to keep the balance between inflows and outflows of a
+reservoir. The name giving example is a water reservoir, where we need to keep
+the water level between a minimum and a maximum level. The reservoir constraint
+takes a list of time variables, a list of integer level changes, and the minimum
+and maximum level of the reservoir. If the affine expression <code>times[i]</code> is
+assigned a value <code>t</code>, then the current level changes by <code>level_changes[i]</code>. Note
+that at the moment, variable level changes are not supported, which means level
+changes are constant at time <code>t</code>. The constraint ensures that the level stays
+between the minimum and maximum level at all time, i.e.
+<code>sum(level_changes[i] if times[i] &lt;= t) in [min_level, max_level]</code>.</p>
+<p>There are many other examples apart from water reservoirs, where you need to
+balance demands and supplies, such as maintaining a certain stock level in a
+warehouse, or ensuring a certain staffing level in a clinic. The
+<code>add_reservoir_constraint</code> constraint in CP-SAT allows you to model such
+problems easily.</p>
+<p>In the following example, <code>times[i]</code> represents the time at which the change
+<code>level_changes[i]</code> will be applied, thus both lists needs to be of the same
+length. The reservoir level starts at 0, and the minimum level has to be
+\( \leq 0 \) and the maximum level has to be \( \geq 0 \).</p>
+<pre><code class="language-python">times = [model.new_int_var(0, 10, f"time_{i}") for i in range(10)]
+level_changes = [1] * 10
+
+model.add_reservoir_constraint(
+    times=times,
+    level_changes=level_changes,
+    min_level=-10,
+    max_level=10,
+)
+</code></pre>
+<p>Additionally, the <code>add_reservoir_constraint_with_active</code> constraint allows you
+to model a reservoir with <em>optional</em> changes. Here, we additionally have a list
+of Boolean variables <code>actives</code>, where <code>actives[i]</code> indicates if the change
+<code>level_changes[i]</code> takes place, i.e. if
+<code>sum(level_changes[i] * actives[i] if times[i] &lt;= t) in [min_level, max_level]</code>
+If a change is not active, it is as if it does not exist, and the reservoir
+level remains the same, independent of the time and change values.</p>
+<pre><code class="language-python">times = [model.new_int_var(0, 10, f"time_{i}") for i in range(10)]
+level_changes = [1] * 10
+actives = [model.new_bool_var(f"active_{i}") for i in range(10)]
+
+model.add_reservoir_constraint_with_active(
+    times=times,
+    level_changes=level_changes,
+    actives=actives,
+    min_level=-10,
+    max_level=10,
+)
+</code></pre>
+<p>To illustrate the usage of the reservoir constraint, we look at an example for
+scheduling nurses in a clinic. For the full example, take a look at the
+<a href="https://github.com/d-krupke/cpsat-primer/blob/main/examples/add_reservoir.ipynb">notebook</a>.</p>
+<p>The clinic needs to ensure that there are always enough nurses available without
+over-staffing too much. For a 12-hour work day, we model the demands for nurses
+as integers for each hour of the day.</p>
+<pre><code class="language-python"># a positive number means we need more nurses, a negative number means we need fewer nurses.
+demand_change_at_t = [3, 0, 0, 0, 2, 0, 0, 0, -1, 0, -1, 0, -3]
+demand_change_times = list(range(len(demand_change_at_t)))  # [0, 1, ..., 12]
+</code></pre>
+<p>We have a list of nurses, each with an individual availability as well as a
+maximum shift length.</p>
+<pre><code class="language-python">max_shift_length = 5
+
+# begin and end of the availability of each nurse
+nurse_availabilities = 2 * [
+    (0, 7),
+    (0, 4),
+    (0, 8),
+    (2, 9),
+    (1, 5),
+    (5, 12),
+    (7, 12),
+    (0, 12),
+    (4, 12),
+]
+</code></pre>
+<p>We now initialize all relevant variables of the model. Each nurse is assigned a
+start and end time of their shift as well as a Boolean variable indicating if
+they are working at all.</p>
+<pre><code class="language-python"># boolean variable to indicate if a nurse is scheduled
+nurse_scheduled = [
+    model.new_bool_var(f"nurse_{i}_scheduled") for i in range(len(nurse_availabilities))
+]
+
+# model the begin and end of each shift
+shifts_begin = [
+    model.new_int_var(begin, end, f"begin_nurse_{i}")
+    for i, (begin, end) in enumerate(nurse_availabilities)
+]
+
+shifts_end = [
+    model.new_int_var(begin, end, f"end_nurse_{i}")
+    for i, (begin, end) in enumerate(nurse_availabilities)
+]
+</code></pre>
+<p>We now add some basic constraints to ensure that the shifts are valid.</p>
+<pre><code class="language-python">for begin, end in zip(shifts_begin, shifts_end):
+    model.add(end &gt;= begin)  # make sure the end is after the begin
+    model.add(end - begin &lt;= max_shift_length)  # make sure, the shifts are not too long
+</code></pre>
+<p>Our reservoir level is the number of nurses scheduled at any time minus the
+demand for nurses up until that point. We can now add the reservoir constraint
+to ensure that we have enough nurses available at all times while not having too
+many nurses scheduled (i.e., the reservoir level is between 0 and 2). We have
+three types of changes in the reservoir:</p>
+<ol>
+<li>The demand for nurses changes at the beginning of each hour. For these we use
+fixed integer times and activate all changes. Note that the demand changes
+are negated, as an increase in demand lowers the reservoir level.</li>
+<li>If a nurse begins a shift, we increase the reservoir level by 1. We use the
+<code>shifts_begin</code> variables as times and change the reservoir level only if the
+nurse is scheduled.</li>
+<li>Once a nurse ends a shift, we decrease the reservoir level by 1. We use the
+<code>shifts_end</code> variables as times and change the reservoir level only if the
+nurse is scheduled.</li>
+</ol>
+<pre><code class="language-python">times = demand_change_times
+demands = [
+    -demand for demand in demand_change_at_t
+]  # an increase in demand lowers the reservoir
+actives = [1] * len(demand_change_times)
+
+times += list(shifts_begin)
+demands += [1] * len(shifts_begin)  # a nurse begins a shift
+actives += list(nurse_scheduled)
+
+times += list(shifts_end)
+demands += [-1] * len(shifts_end)  # a nurse ends a shift
+actives += list(nurse_scheduled)
+
+model.add_reservoir_constraint_with_active(
+    times=times,
+    level_changes=demands,
+    min_level=0,
+    max_level=2,
+    actives=actives,
+)
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/info_platypus.webp" alt="info_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>The reservoir constraints can express conditions that are difficult to model
+“by hand”. However, while I do not have much experience with them, I would not
+expect them to be particularly easy to optimize. Let me know if you have
+either good or bad experiences with them in practice and for which problem
+scales they work well.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p><a name="04-modelling-pwl"></a></p>
+<h3 id="non-linear-constraintspiecewise-linear-functions"><a class="header" href="#non-linear-constraintspiecewise-linear-functions">Non-Linear Constraints/Piecewise Linear Functions</a></h3>
+<p>In practice, you often have cost functions that are not linear. For example,
+consider a production problem where you have three different items you produce.
+Each item has different components, you have to buy. The cost of the components
+will first decrease with the amount you buy, then at some point increase again
+as your supplier will be out of stock and you have to buy from a more expensive
+supplier. Additionally, you only have a certain amount of customers willing to
+pay a certain price for your product. If you want to sell more, you will have to
+lower the price, which will decrease your profit.</p>
+<p>Let us assume such a function looks like \( y=f(x) \) in the following figure.
+Unfortunately, it is a rather complex function that we cannot directly express
+in CP-SAT. However, we can approximate it with a piecewise linear function as
+shown in red. Such piecewise linear approximations are very common, and some
+solvers can even do them automatically, e.g., Gurobi. The resolution can be
+arbitrarily high, but the more segments you have, the more complex the model
+becomes. Thus, it is usually only chosen to be as high as necessary.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/pwla.png" alt="./images/pwla.png"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/pwla.png" alt="./images/pwla.png"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">We can model an arbitrary continuous function with a piecewise linear function. Here, we split the original function into a number of straight segments. The accuracy can be adapted to the requirements. The linear segments can then be expressed in CP-SAT. The fewer such segments, the easier it remains to model and solve.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Using linear constraints (<code>model.add</code>) and reification (<code>.only_enforce_if</code>), we
+can model such a piecewise linear function in CP-SAT. For this we simply use
+boolean variables to decide for a segment, and then activate the corresponding
+linear constraint via reification. However, this has two problems in CP-SAT, as
+shown in the next figure.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/pwla_problems.png" alt="./images/pwla_problems.png"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/pwla_problems.png" alt="./images/pwla_problems.png"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Even if the function f(x) now consists of linear segments, we cannot simply implement \( y=f(x) \) in CP-SAT. First, for many \( x \)-values, \( f(x) \) will be not integral and, thus, infeasible. Second, the canonical representation of many linear segments will require non-integral coefficients, which are also not allowed in CP-SAT.</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>
+<p><strong>Problem A:</strong> Even if we can express a segment as a linear function, the
+result of the function may not be integral. In the example, \( f(5) \) would be
+\( 3.5 \) and, thus, if we enforce \( y=f(x) \), \( x \) would be prohibited to be \( 5 \),
+which is not what we want. There are two options now. Either, we use a more
+complex piecewise linear approximation that ensures that the function will
+always yield integral solutions or we use inequalities instead. The first
+solution has the issue that this can require too many segments, making it far
+too expensive to optimize. The second solution will be a weaker constraint as
+now we can only enforce \( y&lt;=f(x) \) or \( y&gt;=f(x) \), but not \( y=f(x) \). If you try
+to enforce it by \( y&lt;=f(x) \) and \( y&gt;=f(x) \), you will end with the same
+infeasibility as before. However, often an inequality will be enough. If the
+problem is to prevent \( y \) from becoming too large, you use \( y&lt;=f(x) \), if the
+problem is to prevent \( y \) from becoming too small, you use \( y&gt;=f(x) \). If we
+want to represent the costs by \( f(x) \), we would use \( y&gt;=f(x) \) to minimize the
+costs.</p>
+</li>
+<li>
+<p><strong>Problem B:</strong> The canonical representation of a linear function is \( y=ax+b \).
+However, this will often require non-integral coefficients. Luckily, we can
+automatically scale them up to integral values by adding a scaling factor. The
+inequality \( y=0.5x+0.5 \) in the example can also be represented as \( 2y=x+1 \). I
+will spare you the math, but it just requires a simple trick with the least
+common multiple. Of course, the required scaling factor can become large, and
+at some point lead to overflows.</p>
+</li>
+</ul>
+<p>An implementation could now look as follows:</p>
+<pre><code class="language-python"># We want to enforce y=f(x)
+x = model.new_int_var(0, 7, "x")
+y = model.new_int_var(0, 5, "y")
+
+# use boolean variables to decide for a segment
+segment_active = [model.new_bool_var("segment_1"), model.new_bool_var("segment_2")]
+model.add_exactly_one(segment_active)  # enforce one segment to be active
+
+# Segment 1
+# if 0&lt;=x&lt;=3, then y &gt;= 0.5*x + 0.5
+model.add(2 * y &gt;= x + 1).only_enforce_if(segment_active[0])
+model.add(x &gt;= 0).only_enforce_if(segment_active[0])
+model.add(x &lt;= 3).only_enforce_if(segment_active[0])
+
+# Segment 2
+model.add(_SLIGHTLY_MORE_COMPLEX_INEQUALITY_).only_enforce_if(segment_active[1])
+model.add(x &gt;= 3).only_enforce_if(segment_active[1])
+model.add(x &lt;= 7).only_enforce_if(segment_active[1])
+
+model.minimize(y)
+# if we were to maximize y, we would have used &lt;= instead of &gt;=
+</code></pre>
+<p>This can be quite tedious, but luckily, the
+<a href="https://github.com/d-krupke/cpsat-utils">cpsat-utils</a> package provides a
+<code>PiecewiseLinearFunction</code> class that handles all of this automatically. Install
+it via <code>pip install cpsat-utils</code> and import it with
+<code>from cpsat_utils.piecewise import PiecewiseLinearFunction</code>.</p>
+<p>The <code>cpsat-utils</code> implementation includes some further optimizations:</p>
+<ol>
+<li>Considering every segment as a separate case can be quite expensive and
+inefficient. Thus, it can make a serious difference if you can combine
+multiple segments into a single case. This can be achieved by detecting
+convex ranges, as the constraints of convex areas do not interfere with each
+other.</li>
+<li>Adding the convex hull of the segments as a redundant constraint that does
+not depend on any <code>only_enforce_if</code> can in some cases help the solver to find
+better bounds. <code>only_enforce_if</code>-constraints are often not very good for the
+linear relaxation, and having the convex hull as independent constraint can
+directly limit the solution space, without having to do any branching on the
+cases.</li>
+</ol>
+<p>For more complete examples — budget allocation, tiered pricing, and energy
+dispatch — see the
+<a href="https://github.com/d-krupke/cpsat-utils/tree/main/examples">cpsat-utils examples</a>.</p>
+<p>Let us use this code to solve an instance of the problem above.</p>
+<p>We have two products that each require three components. The first product
+requires 3 of component 1, 5 of component 2, and 2 of component 3. The second
+product requires 2 of component 1, 1 of component 2, and 3 of component 3. We
+can buy up to 1500 of each component for the price given in the figure below. We
+can produce up to 300 of each product and sell them for the price given in the
+figure below.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/production_example_cost_components.png" alt="./images/production_example_cost_components.png"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/production_example_cost_components.png" alt="./images/production_example_cost_components.png"></span></label></th><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/production_example_selling_price.png" alt="./images/production_example_selling_price.png"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/production_example_selling_price.png" alt="./images/production_example_selling_price.png"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Costs for buying components necessary for production.</td><td style="text-align: center">Selling price for the products.</td></tr>
+</tbody>
+</table>
+</div>
+<p>We want to maximize the profit, i.e., the selling price minus the costs for
+buying the components. We can model this as follows:</p>
+<pre><code class="language-python">requirements_1 = (3, 5, 2)
+requirements_2 = (2, 1, 3)
+
+from ortools.sat.python import cp_model
+
+model = cp_model.CpModel()
+buy_1 = model.new_int_var(0, 1_500, "buy_1")
+buy_2 = model.new_int_var(0, 1_500, "buy_2")
+buy_3 = model.new_int_var(0, 1_500, "buy_3")
+
+produce_1 = model.new_int_var(0, 300, "produce_1")
+produce_2 = model.new_int_var(0, 300, "produce_2")
+
+model.add(produce_1 * requirements_1[0] + produce_2 * requirements_2[0] &lt;= buy_1)
+model.add(produce_1 * requirements_1[1] + produce_2 * requirements_2[1] &lt;= buy_2)
+model.add(produce_1 * requirements_1[2] + produce_2 * requirements_2[2] &lt;= buy_3)
+
+from cpsat_utils.piecewise import PiecewiseLinearFunction
+
+# Define the functions for the costs
+costs_1 = [(0, 0), (1000, 400), (1500, 1300)]
+costs_2 = [(0, 0), (300, 300), (700, 500), (1200, 600), (1500, 1100)]
+costs_3 = [(0, 0), (200, 400), (500, 700), (1000, 900), (1500, 1500)]
+f_costs_1 = PiecewiseLinearFunction.from_points(costs_1)
+f_costs_2 = PiecewiseLinearFunction.from_points(costs_2)
+f_costs_3 = PiecewiseLinearFunction.from_points(costs_3)
+
+# Define the functions for the gain
+gain_1 = [(0, 0), (100, 800), (200, 1600), (300, 2_000)]
+gain_2 = [(0, 0), (80, 1_000), (150, 1_300), (200, 1_400), (300, 1_500)]
+f_gain_1 = PiecewiseLinearFunction.from_points(gain_1)
+f_gain_2 = PiecewiseLinearFunction.from_points(gain_2)
+
+# Create y&gt;=f(x) constraints for the costs
+y_costs_1 = f_costs_1.add_lower_bound(model, buy_1)
+y_costs_2 = f_costs_2.add_lower_bound(model, buy_2)
+y_costs_3 = f_costs_3.add_lower_bound(model, buy_3)
+
+# Create y&lt;=f(x) constraints for the gain
+y_gain_1 = f_gain_1.add_upper_bound(model, produce_1)
+y_gain_2 = f_gain_2.add_upper_bound(model, produce_2)
+
+# Maximize the gain minus the costs
+model.Maximize(y_gain_1 + y_gain_2 - (y_costs_1 + y_costs_2 + y_costs_3))
+
+solver = cp_model.CpSolver()
+solver.parameters.log_search_progress = True
+status = solver.solve(model)
+print(f"Buy {solver.value(buy_1)} of component 1")
+print(f"Buy {solver.value(buy_2)} of component 2")
+print(f"Buy {solver.value(buy_3)} of component 3")
+print(f"Produce {solver.value(produce_1)} of product 1")
+print(f"Produce {solver.value(produce_2)} of product 2")
+print(f"Overall gain: {solver.objective_value}")
+</code></pre>
+<p>This will give you the following output:</p>
+<pre><code>Buy 930 of component 1
+Buy 1200 of component 2
+Buy 870 of component 3
+Produce 210 of product 1
+Produce 150 of product 2
+Overall gain: 1120.0
+</code></pre>
+<p>Unfortunately, these problems quickly get very complicated to model and solve.
+This is just a proof that, theoretically, you can model such problems in CP-SAT.
+Practically, you can lose a lot of time and sanity with this if you are not an
+expert.</p>
+<hr>
+<p><em>The <strong>CP-SAT Primer</strong> is maintained by <a href="https://github.com/d-krupke">Dominik Krupke</a> at the <a href="https://www.ibr.cs.tu-bs.de/alg/index.html">Algorithms Division, TU Braunschweig</a>, and is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>. <a href="https://github.com/d-krupke/cpsat-primer/pulls">Contributions are welcome</a>.</em></p>
+<p><em>If you find the primer helpful, consider leaving a ⭐ on <a href="https://github.com/d-krupke/cpsat-primer">GitHub (750⭐)</a> or <a href="https://www.linkedin.com/in/dominik-krupke-9869b2241/">sharing your feedback/experience</a>. Your support helps improve and sustain this free resource.</em></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="modelling.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="parameters.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="modelling.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="parameters.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

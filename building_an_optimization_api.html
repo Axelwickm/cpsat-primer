@@ -1,0 +1,1339 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <meta name="robots" content="noindex, nofollow">
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Building an Optimization API - The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-8ef3ddfa.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-7587a4b2.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/edit/main/chapters/./building_an_optimization_api.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- This file was generated by the `.scripts/build.py` script. Do not edit it manually. -->
+<p><a name="building_an_optimization_api"></a></p>
+<h1 id="building-an-optimization-api-draft"><a class="header" href="#building-an-optimization-api-draft">Building an Optimization API (DRAFT)</a></h1>
+<p>In this chapter, we will create a basic optimization service that performs
+computations on a cluster rather than on the client side. This service can be
+extended with a straightforward frontend, allowing non-technical users to access
+the optimization capabilities. By encapsulating your optimization code within an
+easy-to-use API, integration into larger systems becomes more streamlined, and
+the separation of algorithm development from deployment is achieved.</p>
+<p>While this chapter does not cover every aspect of building a production-ready
+API, it will address many important points of it. This foundational knowledge
+will enable you to collaborate effectively with your integration experts to
+finalize the implementation details, or even do it yourself.</p>
+<p>To illustrate these principles, we will develop a simple optimization model for
+the Traveling Salesman Problem (TSP). Users will be able to submit an instance
+of the TSP, and the API will return a solution. The primary challenge, compared
+to many other APIs, is that the TSP is an NP-hard problem, and the CP-SAT solver
+may need several minutes to solve even moderately sized instances. Additionally,
+we cannot run the solver on the web server; instead, we must distribute the
+computation across a cluster. If many requests are received simultaneously, a
+request may need to wait before computation can start.</p>
+<p>Therefore, this will not be a simple “send request, get response” API. Instead,
+we will implement a task queue, returning a task ID that users can use to check
+the status of their computation and retrieve the result once it is ready. To
+enhance user experience, we will allow users to specify a webhook URL, which we
+will call once the computation is complete.</p>
+<p>You should be able to easily adapt this API to your own optimization problems,
+allowing you to quickly service your optimization algorithms to your colleagues.</p>
+<h2 id="specifying-the-essential-endpoints"><a class="header" href="#specifying-the-essential-endpoints">Specifying the Essential Endpoints</a></h2>
+<p>Before we start coding, we should specify the endpoints our API will expose, so
+we know what we need to implement. This is something you can directly share with
+the coworkers who will implement the frontend or other parts of the system, so
+they know what to expect and can start working on their parts. It is usually
+simple to change the details of the payloads later, but changing the flow of the
+API can be much more complex.</p>
+<p>The fundamental operations we will support are:</p>
+<ol>
+<li><strong>POST /jobs</strong>: This endpoint will accept a JSON payload containing the TSP
+instance. The API will create a new task, store the instance, and return a
+task ID. The payload will also allow users to specify a webhook URL to call
+once the computation is complete.</li>
+<li><strong>GET /jobs/{task_id}</strong>: This endpoint will return the status of the task
+with the given ID.</li>
+<li><strong>GET /jobs/{task_id}/solution</strong>: This endpoint will return the solution of
+the task with the given ID, once it is available.</li>
+<li><strong>DELETE /jobs/{task_id}</strong>: This endpoint will cancel the task with the given
+ID.</li>
+<li><strong>GET /jobs</strong>: This endpoint will return a list of all tasks, including their
+status and metadata.</li>
+</ol>
+<p>By defining these endpoints, we ensure that our API is robust and capable of
+handling the core functionalities required for managing and solving TSP
+instances. This structure will facilitate user interactions, from submitting
+tasks to retrieving solutions and monitoring the status of their requests.</p>
+<p>Once we have successfully launched or TSP optimization service, we can
+anticipate requests to extend our optimization capabilities to other problems.
+Therefore, we should add the prefix <code>/tsp_solver/v1</code> to all endpoints to
+facilitate future expansions of our API with additional solvers, e.g.,
+<code>knapsack_solver/v1</code>, or <code>/tsp_solver/v2_experimental</code>.</p>
+<p>You may ask why we do not just create a new project for each solver and then
+just stick them together on a higher level. The reason is that we may want to
+share the same infrastructure for all solvers, especially the task queue and the
+worker cluster. This can not only be easier to maintain, but also cheaper as
+resources can be shared. Therefore, it makes sense to keep them in the same
+project. However, it will make sense to separate the actual algorithms from the
+API code, and only import the algorithms into our API project. We will not do
+this in this chapter, but I personally prefer the algorithms to be as separated
+as possible as they are often complex enough on their own.</p>
+<h2 id="architecture"><a class="header" href="#architecture">Architecture</a></h2>
+<p>Having outlined the requirements, we will now consider the architecture of our
+system. The system will incorporate the following components:</p>
+<ol>
+<li>
+<p><strong>FastAPI for implementing the endpoints</strong>: FastAPI is a modern,
+high-performance web framework for building APIs with Python. We will use
+FastAPI to define API endpoints and handle HTTP requests due to its
+simplicity, speed, and automatic interactive API documentation.</p>
+</li>
+<li>
+<p><strong>Redis as a database and communication interface with the workers</strong>: Redis
+is an in-memory data structure store that can function as a database, cache,
+and message broker. We will utilize Redis for its speed and efficiency in
+storing and sharing tasks and solutions, which allows quick access and
+automatic expiration of data when it is no longer needed.</p>
+</li>
+<li>
+<p><strong>Workers managed with RQ (Redis Queue)</strong>: RQ is a simple Python library for
+queuing jobs and processing them in the background with workers. This enables
+our API to handle tasks asynchronously, offloading computationally expensive
+processes to background workers and thereby improving the API’s
+responsiveness.</p>
+</li>
+</ol>
+<p>To easily manage these components, we will use Docker and Docker Compose to
+containerize the API, Redis, and worker instances. This will allow us to quickly
+set up and run the service either locally or in a cloud environment.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>We will ignore security aspects in this chapter. This service should be only
+for internal use within the own network and not be exposed to the internet. If
+you want to expose it, you should add authentication, rate limiting, and other
+security measures.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="project-structure"><a class="header" href="#project-structure">Project Structure</a></h3>
+<p>As we only have a single solver in this project, we will neither separate the
+solver from the API nor encapsulate the API, but use a simple, flat structure.
+You can find the complete project in
+<a href="https://github.com/d-krupke/cpsat-primer/blob/main/examples/optimization_api">./examples/optimization_api</a>.</p>
+<pre><code class="language-text">├── app
+│   ├── __init__.py
+│   ├── config.py
+│   ├── db.py
+│   ├── main.py
+│   ├── models.py
+│   ├── solver.py
+│   └── tasks.py
+├── docker-compose.yml
+├── Dockerfile
+└── requirements.txt
+</code></pre>
+<p>Let us quickly go through the components of the project:</p>
+<ol>
+<li>
+<p><strong>Requirements</strong>: We define the necessary Python packages in a
+<code>requirements.txt</code> file to ensure that the environment can be easily set up
+and replicated. This file includes all dependencies needed for the project.
+<code>requirements.txt</code> are rather outdated, but they are the simplest way to just
+install the dependencies in our container.</p>
+</li>
+<li>
+<p><strong>Docker Environment</strong>:</p>
+<ul>
+<li><code>Dockerfile</code>: The Dockerfile specifies the Docker image and environment
+setup for the API. It ensures that the application runs in a consistent
+environment across different machines.</li>
+<li><code>docker-compose.yml</code>: This file configures the services required for the
+project, including the API, Redis, and worker instances. Docker Compose
+simplifies the process of managing multiple containers, ensuring they are
+correctly built and started in the right order. A simple
+<code>docker-compose up -d --build</code> will get the whole system up and running.</li>
+</ul>
+</li>
+<li>
+<p><strong>Solver Implementation</strong>:</p>
+<ul>
+<li><code>./app/solver.py</code>: This module contains the implementation of the TSP
+solver using CP-SAT. It also specifies the expected input and output data.</li>
+</ul>
+</li>
+<li>
+<p><strong>Request and Response Models</strong>:</p>
+<ul>
+<li><code>./app/models.py</code>: This module specifies further data models for API
+requests and responses.</li>
+</ul>
+</li>
+<li>
+<p><strong>Database</strong>:</p>
+<ul>
+<li><code>./app/db.py</code>: This module implements a proxy class to interact with Redis,
+abstracting database operations for storing and retrieving job requests,
+statuses, and solutions.</li>
+</ul>
+</li>
+<li>
+<p><strong>Config</strong>:</p>
+<ul>
+<li><code>./app/config.py</code>: This module provides configuration functions to set up
+the database connection and task queue. By centralizing configuration, we
+ensure that other parts of the application do not need to manage connection
+details, making the codebase more modular and easier to maintain.</li>
+</ul>
+</li>
+<li>
+<p><strong>Tasks</strong>:</p>
+<ul>
+<li><code>./app/tasks.py</code>: This module defines the tasks to be outsourced to
+workers, which right now only includes the optimization job. Our web server
+will only need to get a reference to the task functions in order to queue
+them, but not actually run anything of this code. For the workers, this
+file will be the entry point.</li>
+</ul>
+</li>
+<li>
+<p><strong>API</strong>:</p>
+<ul>
+<li><code>./app/main.py</code>: This module implements the FastAPI application with routes
+for submitting jobs, checking job statuses, retrieving solutions, and
+canceling jobs. This is the entry point for the web server.</li>
+</ul>
+</li>
+</ol>
+<h3 id="running-the-application"><a class="header" href="#running-the-application">Running the Application</a></h3>
+<p>To run the application, we use Docker and Docker Compose to build and run the
+containers. This ensures the API and its dependencies are correctly set up. Once
+the containers are running, you can interact with the API via HTTP requests.</p>
+<h2 id="docker-environment"><a class="header" href="#docker-environment">Docker Environment</a></h2>
+<p>We use Docker to ensure a consistent development and production environment.
+Docker allows us to package our application with all its dependencies into a
+standardized unit for software development. Docker Compose is used to manage
+multi-container applications, defining and running multi-container Docker
+applications. As the web server and the workers essentially share the same code,
+just with different entry points, we can use the same Docker image for both. The
+different entry points will be specified in the <code>docker-compose.yml</code>.</p>
+<h3 id="dockerfile"><a class="header" href="#dockerfile">Dockerfile</a></h3>
+<pre><code class="language-dockerfile"># Use an official Python runtime as a parent image
+FROM python:3.12-slim
+
+# Set the working directory in the container
+WORKDIR /app
+
+# Copy the requirements file into the container at /app
+COPY requirements.txt /
+
+# Install any needed packages specified in requirements.txt
+RUN pip install --no-cache-dir -r /requirements.txt
+
+# Copy the current directory contents into the container at /app
+COPY ./app /app
+</code></pre>
+<h3 id="docker-composeyml"><a class="header" href="#docker-composeyml">docker-compose.yml</a></h3>
+<p>To get our composition of containers, with the API, Redis, and the workers up
+and running, we use the following <code>docker-compose.yml</code> file:</p>
+<pre><code class="language-yaml">services:
+  optimization_api_fastapi: # The web server
+    build: .
+    container_name: optimization_api_fastapi
+    ports: # exposing the API on port 80. Change this if you want to use a different port.
+      - "80:80"
+    depends_on: # Ensuring that the web server starts after the database.
+      - optimization_api_redis
+    command: python3 -m uvicorn main:app --host 0.0.0.0 --port 80 --reload
+
+  optimization_api_redis: # The database. We use the official Redis image.
+    image: redis:latest
+    container_name: optimization_api_redis
+
+  optimization_api_worker: # The worker
+    build: .
+    command: # Running this command will make our container a worker instead of a web server.
+      rq worker --with-scheduler --url redis://optimization_api_redis:6379/1
+    depends_on: # Ensuring that the worker starts after the database, as it needs to connect to it.
+      - optimization_api_redis
+    deploy:
+      replicas: 2 # Adding two workers for parallel processing
+</code></pre>
+<p>The <code>docker-compose.yml</code> file sets up three services:</p>
+<ul>
+<li><code>optimization_api_fastapi</code>: This service builds the FastAPI application,
+exposes it on port 80, and ensures it starts after Redis is available.</li>
+<li><code>optimization_api_redis</code>: This service sets up the Redis database from the
+official Redis image. We just need to remember the name of the container to
+connect to it.</li>
+<li><code>optimization_api_worker</code>: This service builds the worker, which processes
+tasks from the queue. We can scale the number of workers by increasing the
+number of replicas. Theoretically, these workers could be run on different
+machines to scale horizontally.</li>
+</ul>
+<h3 id="solver"><a class="header" href="#solver">Solver</a></h3>
+<p>In this section, we will explore the implementation of the optimization
+algorithm that we will deploy as an API. Specifically, we will focus on a simple
+implementation of the Traveling Salesman Problem (TSP) using the <code>add_circuit</code>
+constraint from the CP-SAT solver in OR-Tools.</p>
+<p>The solver is the core component of our application, responsible for finding the
+optimal solution to the TSP instance provided by the user. The algorithm is
+implemented directly in the API project for simplicity. However, for more
+complex optimization algorithms, it is advisable to separate the algorithm into
+a distinct module or project. This separation facilitates isolated testing and
+benchmarking of the algorithm and improves the development process, especially
+when working in a team where different teams might maintain the API and the
+optimization algorithm.</p>
+<pre><code class="language-python"># ./app/solver.py
+from typing import Callable
+from ortools.sat.python import cp_model
+from pydantic import BaseModel, Field
+
+# ---------------------------------------------------------------------
+# A precise definition of the input and output data for the TSP solver.
+# ---------------------------------------------------------------------
+
+
+class DirectedEdge(BaseModel):
+    source: int = Field(..., ge=0, description="The source node of the edge.")
+    target: int = Field(..., ge=0, description="The target node of the edge.")
+    cost: int = Field(..., ge=0, description="The cost of traversing the edge.")
+
+
+class TspInstance(BaseModel):
+    num_nodes: int = Field(
+        ..., gt=0, description="The number of nodes in the TSP instance."
+    )
+    edges: list[DirectedEdge] = Field(
+        ..., description="The directed edges of the TSP instance."
+    )
+
+
+class OptimizationParameters(BaseModel):
+    timeout: int = Field(
+        default=60,
+        gt=0,
+        description="The maximum time in seconds to run the optimization.",
+    )
+
+
+class TspSolution(BaseModel):
+    node_order: list[int] | None = Field(
+        ..., description="The order of the nodes in the solution."
+    )
+    cost: float = Field(..., description="The cost of the solution.")
+    lower_bound: float = Field(..., description="The lower bound of the solution.")
+    is_infeasible: bool = Field(
+        default=False, description="Whether the instance is infeasible."
+    )
+
+
+# ---------------------------------------------------------------------
+# The TSP solver implementation using the CP-SAT solver from OR-Tools.
+# ---------------------------------------------------------------------
+
+
+class TspSolver:
+    def __init__(
+        self, tsp_instance: TspInstance, optimization_parameters: OptimizationParameters
+    ):
+        self.tsp_instance = tsp_instance
+        self.optimization_parameters = optimization_parameters
+        self.model = cp_model.CpModel()
+        self.edge_vars = {
+            (edge.source, edge.target): self.model.new_bool_var(
+                f"x_{edge.source}_{edge.target}"
+            )
+            for edge in tsp_instance.edges
+        }
+        self.model.minimize(
+            sum(
+                edge.cost * self.edge_vars[(edge.source, edge.target)]
+                for edge in tsp_instance.edges
+            )
+        )
+        self.model.add_circuit(
+            [(source, target, var) for (source, target), var in self.edge_vars.items()]
+        )
+
+    def solve(self, log_callback: Callable[[str], None] | None = None):
+        solver = cp_model.CpSolver()
+        solver.parameters.max_time_in_seconds = self.optimization_parameters.timeout
+        if log_callback:
+            solver.parameters.log_search_progress = True
+            solver.log_callback = log_callback
+        status = solver.Solve(self.model)
+        if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            successor = {
+                source: target
+                for (source, target), var in self.edge_vars.items()
+                if solver.value(var)
+            }
+            node_order = [0]
+            for _ in range(self.tsp_instance.num_nodes - 1):
+                node_order.append(successor[node_order[-1]])
+            return TspSolution(
+                node_order=node_order,
+                cost=solver.objective_value,
+                lower_bound=solver.best_objective_bound,
+            )
+        if status == cp_model.INFEASIBLE:
+            return TspSolution(
+                node_order=None,
+                cost=float("inf"),
+                lower_bound=float("inf"),
+                is_infeasible=True,
+            )
+        return TspSolution(
+            node_order=None,
+            cost=float("inf"),
+            lower_bound=solver.best_objective_bound,
+        )
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>CP-SAT itself uses Protobuf for its input, output, and configuration. Having
+well-defined data models can help prevent many “garbage in, garbage out”
+issues and ease integration with other systems. It also facilitates testing
+and debugging, as you can simply serialize a specific scenario. For
+configuration, having default values is very helpful, as it allows you to
+extend the configuration without breaking backward compatibility. This can be
+a significant advantage, as you usually do not know all requirements upfront.
+Pydantic performs this job very well and can be used for the web API as well.
+Protobuf, while not Python-specific and therefore more versatile, is more
+complex to use and lacks the same flexibility as Pydantic.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h2 id="request-and-response-models"><a class="header" href="#request-and-response-models">Request and Response Models</a></h2>
+<p>In this section, we will define the request and response models for the API.
+These models will facilitate the communication between the client and the server
+by ensuring that the data exchanged is structured and validated correctly.</p>
+<p>The models are defined in the <code>models.py</code> file and include the necessary data
+structures for submitting a TSP job request and tracking the status of the job.</p>
+<pre><code class="language-python"># ./app/models.py
+"""
+This file contains the implementation of additional data models for the optimization API.
+"""
+
+from datetime import datetime
+from pydantic import BaseModel, HttpUrl, Field
+from uuid import UUID, uuid4
+from solver import OptimizationParameters, TspInstance
+</code></pre>
+<p>The <code>TspJobRequest</code> model encapsulates the information required to submit a TSP
+job to the API. It includes the TSP instance, optimization parameters, and an
+optional webhook URL for notifications upon job completion.</p>
+<pre><code class="language-python">class TspJobRequest(BaseModel):
+    """
+    A request model for a TSP job.
+    """
+
+    tsp_instance: TspInstance = Field(..., description="The TSP instance to solve.")
+    optimization_parameters: OptimizationParameters = Field(
+        default_factory=OptimizationParameters,
+        description="The optimization parameters.",
+    )
+    webhook_url: HttpUrl | None = Field(
+        default=None, description="The URL to call once the computation is complete."
+    )
+</code></pre>
+<p>An request could look as follows:</p>
+<pre><code class="language-json">{
+    "tsp_instance": {
+        "num_nodes": 4,
+        "edges": [
+            {"source": 0, "target": 1, "cost": 1},
+            {"source": 1, "target": 2, "cost": 2},
+            {"source": 2, "target": 3, "cost": 3},
+            {"source": 3, "target": 0, "cost": 4},
+        ],
+    },
+    "optimization_parameters": {"timeout": 5},
+    "webhook_url": null,
+},
+</code></pre>
+<p>The <code>TspJobStatus</code> model is used to track the status of a TSP job. It provides
+fields to monitor various stages of the job lifecycle, from submission to
+completion.</p>
+<pre><code class="language-python">class TspJobStatus(BaseModel):
+    """
+    A response model for the status of a TSP job.
+    """
+
+    task_id: UUID = Field(default_factory=uuid4, description="The ID of the task.")
+    status: str = Field(default="Submitted", description="The status of the task.")
+    submitted_at: datetime = Field(
+        default_factory=datetime.now, description="The time the task was submitted."
+    )
+    started_at: datetime | None = Field(
+        default=None, description="The time the task was started."
+    )
+    completed_at: datetime | None = Field(
+        default=None, description="The time the task was completed."
+    )
+    error: str | None = Field(
+        default=None, description="The error message if the task failed."
+    )
+</code></pre>
+<p>These models ensure that the data exchanged between the client and the server is
+well-defined and validated.</p>
+<h2 id="database"><a class="header" href="#database">Database</a></h2>
+<p>In this section, we will implement a database proxy to store the tasks and
+solutions. For simplicity, we use Redis, which serves as both our database and
+task queue. This approach minimizes the need to set up additional databases and
+leverages Redis’s key-value storage and automatic data expiration features.</p>
+<p>The <code>TspJobDbConnection</code> class encapsulates the interactions with the Redis
+database. It provides methods to register new jobs, update job statuses,
+retrieve job requests, statuses, and solutions, list all jobs, and delete jobs.</p>
+<pre><code class="language-python"># ./app/db.py
+"""
+This file contains a proxy class to interact with the database.
+We are using Redis as the database for this example, but the implementation
+can be easily adapted to other databases, as the proxy class abstracts the
+database operations.
+"""
+
+import json
+from models import TspJobStatus, TspJobRequest
+from solver import TspSolution
+from uuid import UUID
+import redis
+from typing import Optional, List
+import logging
+</code></pre>
+<p>The class is initialized with a Redis client and an expiration time for the
+stored data. The <code>_get_data</code> method is a helper that retrieves and parses JSON
+data from Redis by key.</p>
+<pre><code class="language-python">class TspJobDbConnection:
+    def __init__(self, redis_client: redis.Redis, expire_time: int = 24 * 60 * 60):
+        """Initialize the Redis connection and expiration time."""
+        self._redis = redis_client
+        self._expire_time = expire_time
+        logging.basicConfig(level=logging.INFO)
+
+    def _get_data(self, key: str) -&gt; Optional[dict]:
+        """Get data from Redis by key and parse JSON."""
+        try:
+            data = self._redis.get(key)
+            if data is not None:
+                return json.loads(data)
+        except redis.RedisError as e:
+            logging.error(f"Redis error: {e}")
+        return None
+</code></pre>
+<p>The <code>get_request</code>, <code>get_status</code>, and <code>get_solution</code> methods retrieve a TSP job
+request, status, and solution, respectively, by their task ID.</p>
+<pre><code class="language-python">def get_request(self, task_id: UUID) -&gt; Optional[TspJobRequest]:
+    """Retrieve a TSP job request by task ID."""
+    data = self._get_data(f"request:{task_id}")
+    return TspJobRequest(**data) if data else None
+
+
+def get_status(self, task_id: UUID) -&gt; Optional[TspJobStatus]:
+    """Retrieve a TSP job status by task ID."""
+    data = self._get_data(f"status:{task_id}")
+    return TspJobStatus(**data) if data else None
+
+
+def get_solution(self, task_id: UUID) -&gt; Optional[TspSolution]:
+    """Retrieve a TSP solution by task ID."""
+    data = self._get_data(f"solution:{task_id}")
+    return TspSolution(**data) if data else None
+</code></pre>
+<p>The <code>set_solution</code> method stores a TSP solution in Redis with an expiration
+time. The <code>register_job</code> method registers a new TSP job request and status in
+Redis.</p>
+<pre><code class="language-python">def set_solution(self, task_id: UUID, solution: TspSolution) -&gt; None:
+    """Set a TSP solution in Redis with an expiration time."""
+    try:
+        self._redis.set(
+            f"solution:{task_id}", solution.model_dump_json(), ex=self._expire_time
+        )
+    except redis.RedisError as e:
+        logging.error("Redis error: %s", e)
+
+
+def register_job(self, request: TspJobRequest) -&gt; TspJobStatus:
+    """Register a new TSP job request and status in Redis."""
+    job_status = TspJobStatus()
+    try:
+        pipeline = self._redis.pipeline()
+        pipeline.set(
+            f"status:{job_status.task_id}",
+            job_status.model_dump_json(),
+            ex=self._expire_time,
+        )
+        pipeline.set(
+            f"request:{job_status.task_id}",
+            request.model_dump_json(),
+            ex=self._expire_time,
+        )
+        pipeline.execute()
+    except redis.RedisError as e:
+        logging.error("Redis error: %s", e)
+
+    return job_status
+</code></pre>
+<p>The <code>update_job_status</code> method updates the status of an existing TSP job. The
+<code>list_jobs</code> method lists all TSP job statuses.</p>
+<pre><code class="language-python">def update_job_status(self, job_status: TspJobStatus) -&gt; None:
+    """Update the status of an existing TSP job."""
+    try:
+        self._redis.set(
+            f"status:{job_status.task_id}",
+            job_status.model_dump_json(),
+            ex=self._expire_time,
+        )
+    except redis.RedisError as e:
+        logging.error("Redis error: %s", e)
+
+
+def list_jobs(self) -&gt; List[TspJobStatus]:
+    """List all TSP job statuses."""
+    try:
+        status_keys = self._redis.keys("status:*")
+        data = self._redis.mget(status_keys)
+        return [TspJobStatus(**json.loads(status)) for status in data if status]
+    except redis.RedisError as e:
+        logging.error("Redis error: %s", e)
+
+        return []
+</code></pre>
+<p>The <code>delete_job</code> method deletes a TSP job request, status, and solution from
+Redis.</p>
+<pre><code class="language-python">def delete_job(self, task_id: UUID) -&gt; None:
+    """Delete a TSP job request, status, and solution from Redis."""
+    try:
+        pipeline = self._redis.pipeline()
+        pipeline.delete(f"status:{task_id}")
+        pipeline.delete(f"request:{task_id}")
+        pipeline.delete(f"solution:{task_id}")
+        pipeline.execute()
+    except redis.RedisError as e:
+        logging.error("Redis error: %s", e)
+</code></pre>
+<h2 id="configuration"><a class="header" href="#configuration">Configuration</a></h2>
+<p>The database and task queue require a connection to be established before they
+can be used. We provide <code>get_db_connection</code> and <code>get_task_queue</code> functions in
+the <code>config.py</code> file for three primary reasons:</p>
+<ul>
+<li>To ensure that the database and task queue are properly set up with the
+correct connection details. If we change the Redis host, we only need to
+update it in one place.</li>
+<li>To integrate these functions into FastAPI’s dependency injection system,
+ensuring that the database and task queue are available to the API endpoints
+without establishing the connection in each endpoint. This approach also
+facilitates testing with a different database.</li>
+<li>To allow both the FastAPI application and the workers to use the same
+configuration functions, despite having different entry points.</li>
+</ul>
+<pre><code class="language-python"># ./app/config.py
+"""
+This file contains the configuration for the optimization API.
+For this simple project, it only sets up the database connection and the task queue.
+The other parts of the API should not be aware of the specific connection details.
+"""
+
+from db import TspJobDbConnection
+import redis
+from rq import Queue
+
+
+def get_db_connection() -&gt; TspJobDbConnection:
+    """Provides a TspJobDbConnection instance."""
+    redis_client = redis.Redis(
+        host="optimization_api_redis", port=6379, decode_responses=True, db=0
+    )
+    return TspJobDbConnection(redis_client=redis_client)
+
+
+def get_task_queue() -&gt; Queue:
+    """Provides a Redis Queue instance."""
+    redis_client = redis.Redis(host="optimization_api_redis", port=6379, db=1)
+    return Queue(connection=redis_client)
+</code></pre>
+<h2 id="tasks"><a class="header" href="#tasks">Tasks</a></h2>
+<p>With the database in place, we can create the tasks that will run the
+optimization. The optimization will run in a separate process and use the
+database to communicate with the web server. To keep things simple, we will pass
+only the job reference to the task. The task will fetch the necessary data from
+the database and update the database with the results. Additionally, by
+including an <code>if __name__ == "__main__":</code> block, we allow the tasks to be run
+via an external task queue as system commands.</p>
+<p>The <code>tasks.py</code> file contains functions and logic for running the optimization
+job in a separate worker process.</p>
+<pre><code class="language-python"># ./app/tasks.py
+"""
+This file is responsible for running the optimization job in a separate worker.
+"""
+
+from config import get_db_connection
+from models import TspJobRequest, TspJobStatus
+from solver import TspSolver
+from datetime import datetime
+from uuid import UUID
+from db import TspJobDbConnection
+import httpx
+import logging
+</code></pre>
+<p>The <code>send_webhook</code> function sends a POST request to the specified webhook URL
+with the job status. This allows for asynchronous notifications when the
+computation is complete.</p>
+<pre><code class="language-python">def send_webhook(job_request: TspJobRequest, job_status: TspJobStatus) -&gt; None:
+    if job_request.webhook_url:
+        try:
+            # Send a POST request to the webhook URL
+            response = httpx.post(
+                url=f"{job_request.webhook_url}", json=job_status.model_dump_json()
+            )
+            response.raise_for_status()  # Raise an error for bad responses
+        except httpx.HTTPStatusError as e:
+            logging.error(
+                f"HTTP error occurred: {e.response.status_code} - {e.response.text}"
+            )
+        except Exception as e:
+            logging.error(f"An error occurred: {e}")
+</code></pre>
+<p>The <code>run_optimization_job</code> function fetches the job request from the database,
+runs the optimization algorithm, and stores the solution back in the database.
+It also updates the job status and sends a webhook notification upon completion.</p>
+<pre><code class="language-python">def run_optimization_job(
+    job_id: UUID, db_connection: TspJobDbConnection | None = None
+) -&gt; None:
+    """
+    Will fetch the job request from the database, run the optimization algorithm,
+    and store the solution back in the database. Finally, it will send a webhook
+    to the URL specified in the job. This function may be run on a separate worker,
+    which is why we do not pass or return data directly, but rather use the database.
+    """
+    if db_connection is None:
+        db_connection = get_db_connection()
+    job_status = db_connection.get_status(job_id)
+    job_request = db_connection.get_request(job_id)
+    if job_status is None or job_request is None:
+        return  # job got deleted
+    job_status.status = "Running"
+    job_status.started_at = datetime.now()
+    db_connection.update_job_status(job_status)
+    solver = TspSolver(job_request.tsp_instance, job_request.optimization_parameters)
+    solution = solver.solve(log_callback=print)
+    db_connection.set_solution(job_id, solution)
+    job_status.status = "Completed"
+    job_status.completed_at = datetime.now()
+    db_connection.update_job_status(job_status)
+    send_webhook(job_request, job_status)
+</code></pre>
+<h2 id="api"><a class="header" href="#api">API</a></h2>
+<p>In this final section, we will build the actual API using FastAPI. This API will
+expose endpoints to submit TSP job requests, check job statuses, retrieve
+solutions, cancel jobs, and list all jobs. FastAPI provides an efficient and
+easy-to-use framework for building web APIs with Python.</p>
+<p>The <code>main.py</code> file contains the FastAPI application setup and the API routes.
+For simplicity, all routes are included in a single file, but in larger
+projects, it is advisable to separate them into different modules.</p>
+<pre><code class="language-python"># ./app/main.py
+"""
+This file contains the main FastAPI application.
+For a larger project, we would move the routes to separate files, but for this example, we keep everything in one file.
+"""
+
+from uuid import UUID
+from fastapi import FastAPI, APIRouter, HTTPException, Depends
+
+from models import TspJobRequest, TspJobStatus
+from solver import TspSolution
+from config import get_db_connection, get_task_queue
+from tasks import run_optimization_job
+</code></pre>
+<p>The FastAPI application is initialized with a title and description. An API
+router is created to group the routes related to the TSP solver.</p>
+<pre><code class="language-python">app = FastAPI(
+    title="My Optimization API",
+    description="This is an example on how to deploy an optimization algorithm based on CP-SAT as an API.",
+)
+
+tsp_solver_v1_router = APIRouter(tags=["TSP_solver_v1"])
+</code></pre>
+<p>The <code>post_job</code> endpoint allows users to submit a new TSP job. The job is
+registered in the database, and the optimization task is enqueued in the task
+queue for asynchronous processing.</p>
+<pre><code class="language-python">@tsp_solver_v1_router.post("/jobs", response_model=TspJobStatus)
+def post_job(
+    job_request: TspJobRequest,
+    db_connection=Depends(get_db_connection),
+    task_queue=Depends(get_task_queue),
+):
+    """
+    Submit a new job to solve a TSP instance.
+    """
+    job_status = db_connection.register_job(job_request)
+    # enqueue the optimization job in the task queue.
+    # Will return immediately, the job will be run in a separate worker.
+    task_queue.enqueue(
+        run_optimization_job,
+        job_status.task_id,
+        # adding a 60 second buffer to the job timeout
+        job_timeout=job_request.optimization_parameters.timeout + 60,
+    )
+    return job_status
+</code></pre>
+<p>The <code>get_job</code> endpoint returns the status of a specific job identified by its
+task ID.</p>
+<pre><code class="language-python">@tsp_solver_v1_router.get("/jobs/{task_id}", response_model=TspJobStatus)
+def get_job(task_id: UUID, db_connection=Depends(get_db_connection)):
+    """
+    Return the status of a job.
+    """
+    status = db_connection.get_status(task_id)
+    if status is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return status
+</code></pre>
+<p>The <code>get_solution</code> endpoint returns the solution of a specific job if it is
+available.</p>
+<pre><code class="language-python">@tsp_solver_v1_router.get("/jobs/{task_id}/solution", response_model=TspSolution)
+def get_solution(task_id: UUID, db_connection=Depends(get_db_connection)):
+    """
+    Return the solution of a job, if available.
+    """
+    solution = db_connection.get_solution(task_id)
+    if solution is None:
+        raise HTTPException(status_code=404, detail="Solution not found")
+    return solution
+</code></pre>
+<p>The <code>cancel_job</code> endpoint deletes or cancels a job. It does not immediately stop
+the job if it is already running.</p>
+<pre><code class="language-python">@tsp_solver_v1_router.delete("/jobs/{task_id}")
+def cancel_job(task_id: UUID, db_connection=Depends(get_db_connection)):
+    """
+    Deletes/cancels a job. This will *not* immediately stop the job if it is running.
+    """
+    db_connection.delete_job(task_id)
+</code></pre>
+<p>The <code>list_jobs</code> endpoint returns a list of all jobs and their statuses.</p>
+<pre><code class="language-python">@tsp_solver_v1_router.get("/jobs", response_model=list[TspJobStatus])
+def list_jobs(db_connection=Depends(get_db_connection)):
+    """
+    List all jobs.
+    """
+    return db_connection.list_jobs()
+</code></pre>
+<p>Finally, we include the API router in the FastAPI application under the
+<code>/tsp_solver/v1</code> prefix.</p>
+<pre><code class="language-python">app.include_router(tsp_solver_v1_router, prefix="/tsp_solver/v1")
+</code></pre>
+<h3 id="running-the-application-1"><a class="header" href="#running-the-application-1">Running the Application</a></h3>
+<p>After you have run <code>docker-compose up -d --build</code>, you can access the API at
+<code>http://localhost:80/docs</code>. This will open the Swagger UI, where you can test
+the API. You can submit a job, check the status, and retrieve the solution. You
+can also cancel a job or list all jobs.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/swagger_optimization_api.png" alt="Swagger UI"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/swagger_optimization_api.png" alt="Swagger UI"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">FastAPI comes with a built-in Swagger UI that allows you to interact with the API.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/swagger_try_it_out.png" alt="Swagger UI - Job Submission"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/swagger_try_it_out.png" alt="Swagger UI - Job Submission"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">By clicking on “try it out” you can directly submit a job to the API.</td></tr>
+</tbody>
+</table>
+</div>
+<details>
+<summary>
+Here is an instance to try it out: (click to expand)
+</summary>
+<pre><code class="language-json">{
+  "optimization_parameters": {
+    "timeout": 5
+  },
+  "tsp_instance": {
+    "num_nodes": 15,
+    "edges": [
+      { "source": 0, "target": 1, "cost": 82 },
+      { "source": 1, "target": 0, "cost": 82 },
+      { "source": 0, "target": 2, "cost": 35 },
+      { "source": 2, "target": 0, "cost": 35 },
+      { "source": 0, "target": 3, "cost": 58 },
+      { "source": 3, "target": 0, "cost": 58 },
+      { "source": 0, "target": 4, "cost": 9 },
+      { "source": 4, "target": 0, "cost": 9 },
+      { "source": 0, "target": 5, "cost": 13 },
+      { "source": 5, "target": 0, "cost": 13 },
+      { "source": 0, "target": 6, "cost": 91 },
+      { "source": 6, "target": 0, "cost": 91 },
+      { "source": 0, "target": 7, "cost": 72 },
+      { "source": 7, "target": 0, "cost": 72 },
+      { "source": 0, "target": 8, "cost": 16 },
+      { "source": 8, "target": 0, "cost": 16 },
+      { "source": 0, "target": 9, "cost": 50 },
+      { "source": 9, "target": 0, "cost": 50 },
+      { "source": 0, "target": 10, "cost": 80 },
+      { "source": 10, "target": 0, "cost": 80 },
+      { "source": 0, "target": 11, "cost": 92 },
+      { "source": 11, "target": 0, "cost": 92 },
+      { "source": 0, "target": 12, "cost": 28 },
+      { "source": 12, "target": 0, "cost": 28 },
+      { "source": 0, "target": 13, "cost": 17 },
+      { "source": 13, "target": 0, "cost": 17 },
+      { "source": 0, "target": 14, "cost": 97 },
+      { "source": 14, "target": 0, "cost": 97 },
+      { "source": 1, "target": 2, "cost": 14 },
+      { "source": 2, "target": 1, "cost": 14 },
+      { "source": 1, "target": 3, "cost": 32 },
+      { "source": 3, "target": 1, "cost": 32 },
+      { "source": 1, "target": 4, "cost": 41 },
+      { "source": 4, "target": 1, "cost": 41 },
+      { "source": 1, "target": 5, "cost": 52 },
+      { "source": 5, "target": 1, "cost": 52 },
+      { "source": 1, "target": 6, "cost": 58 },
+      { "source": 6, "target": 1, "cost": 58 },
+      { "source": 1, "target": 7, "cost": 20 },
+      { "source": 7, "target": 1, "cost": 20 },
+      { "source": 1, "target": 8, "cost": 1 },
+      { "source": 8, "target": 1, "cost": 1 },
+      { "source": 1, "target": 9, "cost": 54 },
+      { "source": 9, "target": 1, "cost": 54 },
+      { "source": 1, "target": 10, "cost": 75 },
+      { "source": 10, "target": 1, "cost": 75 },
+      { "source": 1, "target": 11, "cost": 15 },
+      { "source": 11, "target": 1, "cost": 15 },
+      { "source": 1, "target": 12, "cost": 45 },
+      { "source": 12, "target": 1, "cost": 45 },
+      { "source": 1, "target": 13, "cost": 94 },
+      { "source": 13, "target": 1, "cost": 94 },
+      { "source": 1, "target": 14, "cost": 41 },
+      { "source": 14, "target": 1, "cost": 41 },
+      { "source": 2, "target": 3, "cost": 82 },
+      { "source": 3, "target": 2, "cost": 82 },
+      { "source": 2, "target": 4, "cost": 44 },
+      { "source": 4, "target": 2, "cost": 44 },
+      { "source": 2, "target": 5, "cost": 83 },
+      { "source": 5, "target": 2, "cost": 83 },
+      { "source": 2, "target": 6, "cost": 91 },
+      { "source": 6, "target": 2, "cost": 91 },
+      { "source": 2, "target": 7, "cost": 78 },
+      { "source": 7, "target": 2, "cost": 78 },
+      { "source": 2, "target": 8, "cost": 51 },
+      { "source": 8, "target": 2, "cost": 51 },
+      { "source": 2, "target": 9, "cost": 6 },
+      { "source": 9, "target": 2, "cost": 6 },
+      { "source": 2, "target": 10, "cost": 81 },
+      { "source": 10, "target": 2, "cost": 81 },
+      { "source": 2, "target": 11, "cost": 77 },
+      { "source": 11, "target": 2, "cost": 77 },
+      { "source": 2, "target": 12, "cost": 93 },
+      { "source": 12, "target": 2, "cost": 93 },
+      { "source": 2, "target": 13, "cost": 97 },
+      { "source": 13, "target": 2, "cost": 97 },
+      { "source": 2, "target": 14, "cost": 33 },
+      { "source": 14, "target": 2, "cost": 33 },
+      { "source": 3, "target": 4, "cost": 66 },
+      { "source": 4, "target": 3, "cost": 66 },
+      { "source": 3, "target": 5, "cost": 47 },
+      { "source": 5, "target": 3, "cost": 47 },
+      { "source": 3, "target": 6, "cost": 54 },
+      { "source": 6, "target": 3, "cost": 54 },
+      { "source": 3, "target": 7, "cost": 39 },
+      { "source": 7, "target": 3, "cost": 39 },
+      { "source": 3, "target": 8, "cost": 98 },
+      { "source": 8, "target": 3, "cost": 98 },
+      { "source": 3, "target": 9, "cost": 90 },
+      { "source": 9, "target": 3, "cost": 90 },
+      { "source": 3, "target": 10, "cost": 5 },
+      { "source": 10, "target": 3, "cost": 5 },
+      { "source": 3, "target": 11, "cost": 27 },
+      { "source": 11, "target": 3, "cost": 27 },
+      { "source": 3, "target": 12, "cost": 61 },
+      { "source": 12, "target": 3, "cost": 61 },
+      { "source": 3, "target": 13, "cost": 95 },
+      { "source": 13, "target": 3, "cost": 95 },
+      { "source": 3, "target": 14, "cost": 19 },
+      { "source": 14, "target": 3, "cost": 19 },
+      { "source": 4, "target": 5, "cost": 34 },
+      { "source": 5, "target": 4, "cost": 34 },
+      { "source": 4, "target": 6, "cost": 10 },
+      { "source": 6, "target": 4, "cost": 10 },
+      { "source": 4, "target": 7, "cost": 20 },
+      { "source": 7, "target": 4, "cost": 20 },
+      { "source": 4, "target": 8, "cost": 44 },
+      { "source": 8, "target": 4, "cost": 44 },
+      { "source": 4, "target": 9, "cost": 33 },
+      { "source": 9, "target": 4, "cost": 33 },
+      { "source": 4, "target": 10, "cost": 29 },
+      { "source": 10, "target": 4, "cost": 29 },
+      { "source": 4, "target": 11, "cost": 36 },
+      { "source": 11, "target": 4, "cost": 36 },
+      { "source": 4, "target": 12, "cost": 62 },
+      { "source": 12, "target": 4, "cost": 62 },
+      { "source": 4, "target": 13, "cost": 77 },
+      { "source": 13, "target": 4, "cost": 77 },
+      { "source": 4, "target": 14, "cost": 63 },
+      { "source": 14, "target": 4, "cost": 63 },
+      { "source": 5, "target": 6, "cost": 73 },
+      { "source": 6, "target": 5, "cost": 73 },
+      { "source": 5, "target": 7, "cost": 6 },
+      { "source": 7, "target": 5, "cost": 6 },
+      { "source": 5, "target": 8, "cost": 91 },
+      { "source": 8, "target": 5, "cost": 91 },
+      { "source": 5, "target": 9, "cost": 5 },
+      { "source": 9, "target": 5, "cost": 5 },
+      { "source": 5, "target": 10, "cost": 61 },
+      { "source": 10, "target": 5, "cost": 61 },
+      { "source": 5, "target": 11, "cost": 11 },
+      { "source": 11, "target": 5, "cost": 11 },
+      { "source": 5, "target": 12, "cost": 91 },
+      { "source": 12, "target": 5, "cost": 91 },
+      { "source": 5, "target": 13, "cost": 7 },
+      { "source": 13, "target": 5, "cost": 7 },
+      { "source": 5, "target": 14, "cost": 88 },
+      { "source": 14, "target": 5, "cost": 88 },
+      { "source": 6, "target": 7, "cost": 52 },
+      { "source": 7, "target": 6, "cost": 52 },
+      { "source": 6, "target": 8, "cost": 86 },
+      { "source": 8, "target": 6, "cost": 86 },
+      { "source": 6, "target": 9, "cost": 48 },
+      { "source": 9, "target": 6, "cost": 48 },
+      { "source": 6, "target": 10, "cost": 13 },
+      { "source": 10, "target": 6, "cost": 13 },
+      { "source": 6, "target": 11, "cost": 31 },
+      { "source": 11, "target": 6, "cost": 31 },
+      { "source": 6, "target": 12, "cost": 91 },
+      { "source": 12, "target": 6, "cost": 91 },
+      { "source": 6, "target": 13, "cost": 62 },
+      { "source": 13, "target": 6, "cost": 62 },
+      { "source": 6, "target": 14, "cost": 30 },
+      { "source": 14, "target": 6, "cost": 30 },
+      { "source": 7, "target": 8, "cost": 79 },
+      { "source": 8, "target": 7, "cost": 79 },
+      { "source": 7, "target": 9, "cost": 94 },
+      { "source": 9, "target": 7, "cost": 94 },
+      { "source": 7, "target": 10, "cost": 58 },
+      { "source": 10, "target": 7, "cost": 58 },
+      { "source": 7, "target": 11, "cost": 12 },
+      { "source": 11, "target": 7, "cost": 12 },
+      { "source": 7, "target": 12, "cost": 81 },
+      { "source": 12, "target": 7, "cost": 81 },
+      { "source": 7, "target": 13, "cost": 2 },
+      { "source": 13, "target": 7, "cost": 2 },
+      { "source": 7, "target": 14, "cost": 89 },
+      { "source": 14, "target": 7, "cost": 89 },
+      { "source": 8, "target": 9, "cost": 15 },
+      { "source": 9, "target": 8, "cost": 15 },
+      { "source": 8, "target": 10, "cost": 94 },
+      { "source": 10, "target": 8, "cost": 94 },
+      { "source": 8, "target": 11, "cost": 23 },
+      { "source": 11, "target": 8, "cost": 23 },
+      { "source": 8, "target": 12, "cost": 50 },
+      { "source": 12, "target": 8, "cost": 50 },
+      { "source": 8, "target": 13, "cost": 79 },
+      { "source": 13, "target": 8, "cost": 79 },
+      { "source": 8, "target": 14, "cost": 65 },
+      { "source": 14, "target": 8, "cost": 65 },
+      { "source": 9, "target": 10, "cost": 68 },
+      { "source": 10, "target": 9, "cost": 68 },
+      { "source": 9, "target": 11, "cost": 81 },
+      { "source": 11, "target": 9, "cost": 81 },
+      { "source": 9, "target": 12, "cost": 34 },
+      { "source": 12, "target": 9, "cost": 34 },
+      { "source": 9, "target": 13, "cost": 21 },
+      { "source": 13, "target": 9, "cost": 21 },
+      { "source": 9, "target": 14, "cost": 16 },
+      { "source": 14, "target": 9, "cost": 16 },
+      { "source": 10, "target": 11, "cost": 10 },
+      { "source": 11, "target": 10, "cost": 10 },
+      { "source": 10, "target": 12, "cost": 12 },
+      { "source": 12, "target": 10, "cost": 12 },
+      { "source": 10, "target": 13, "cost": 60 },
+      { "source": 13, "target": 10, "cost": 60 },
+      { "source": 10, "target": 14, "cost": 61 },
+      { "source": 14, "target": 10, "cost": 61 },
+      { "source": 11, "target": 12, "cost": 36 },
+      { "source": 12, "target": 11, "cost": 36 },
+      { "source": 11, "target": 13, "cost": 78 },
+      { "source": 13, "target": 11, "cost": 78 },
+      { "source": 11, "target": 14, "cost": 79 },
+      { "source": 14, "target": 11, "cost": 79 },
+      { "source": 12, "target": 13, "cost": 54 },
+      { "source": 13, "target": 12, "cost": 54 },
+      { "source": 12, "target": 14, "cost": 33 },
+      { "source": 14, "target": 12, "cost": 33 },
+      { "source": 13, "target": 14, "cost": 29 },
+      { "source": 14, "target": 13, "cost": 29 }
+    ]
+  }
+}
+</code></pre>
+</details>
+<hr>
+<p><em>The <strong>CP-SAT Primer</strong> is maintained by <a href="https://github.com/d-krupke">Dominik Krupke</a> at the <a href="https://www.ibr.cs.tu-bs.de/alg/index.html">Algorithms Division, TU Braunschweig</a>, and is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>. <a href="https://github.com/d-krupke/cpsat-primer/pulls">Contributions are welcome</a>.</em></p>
+<p><em>If you find the primer helpful, consider leaving a ⭐ on <a href="https://github.com/d-krupke/cpsat-primer">GitHub (750⭐)</a> or <a href="https://www.linkedin.com/in/dominik-krupke-9869b2241/">sharing your feedback/experience</a>. Your support helps improve and sustain this free resource.</em></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="test_driven_optimization.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="machine_learning.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="test_driven_optimization.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="machine_learning.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

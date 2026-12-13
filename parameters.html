@@ -1,0 +1,1402 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <meta name="robots" content="noindex, nofollow">
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Parameters - The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-8ef3ddfa.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-7587a4b2.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/edit/main/chapters/./parameters.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- This file was generated by the `.scripts/build.py` script. Do not edit it manually. -->
+<!-- EDIT THIS PART VIA parameters.md -->
+<p><a name="05-parameters"></a></p>
+<h2 id="parameters"><a class="header" href="#parameters">Parameters</a></h2>
+<!-- START_SKIP_FOR_README -->
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/logo_3.webp" alt="Cover Image Parameters"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/logo_3.webp" alt="Cover Image Parameters"></span></label></p>
+<!-- STOP_SKIP_FOR_README -->
+<p>The CP-SAT solver offers numerous parameters to control its behavior. These
+parameters are implemented via
+<a href="https://developers.google.com/protocol-buffers">Protocol Buffers</a> and can be
+manipulated using the <code>parameters</code> member. To explore all available options,
+refer to the well-documented <code>proto</code> file in the
+<a href="https://github.com/google/or-tools/blob/stable/ortools/sat/sat_parameters.proto">official repository</a>.
+Below, I will highlight the most important parameters so you can get the most
+out of CP-SAT.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Only a few parameters, such as <code>max_time_in_seconds</code>, are suitable
+for beginners. Most other parameters, like decision strategies, are best left
+at their default settings, as they are well-chosen and tampering with them
+could disrupt optimizations. For better performance, focus on improving your
+model.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="logging"><a class="header" href="#logging">Logging</a></h3>
+<p>The <code>log_search_progress</code> parameter is crucial at the beginning. It enables
+logging of the search progress, providing insights into how CP-SAT solves your
+problem. While you may deactivate it later for production, it is beneficial
+during development to understand the process and respond to any issues.</p>
+<pre><code class="language-python">solver = cp_model.CpSolver()
+solver.parameters.log_search_progress = True
+
+# Custom log function, for example, using the Python logging module instead of stdout
+# Useful in a Jupyter notebook, where logging to stdout might not be visible
+solver.log_callback = print  # (str)-&gt;None
+# If using a custom log function, you can disable logging to stdout
+solver.parameters.log_to_stdout = False
+</code></pre>
+<p>The log offers valuable information for understanding CP-SAT and your
+optimization problem. It details aspects such as how many variables were
+directly removed and which techniques most effectively contributed to improving
+lower and upper bounds.</p>
+<p>An example log might look like this:</p>
+<pre><code>Starting CP-SAT solver v9.10.4067
+Parameters: max_time_in_seconds: 30 log_search_progress: true relative_gap_limit: 0.01
+Setting number of workers to 16
+
+Initial optimization model '': (model_fingerprint: 0x1d316fc2ae4c02b1)
+#Variables: 450 (#bools: 276 #ints: 6 in objective)
+  - 342 Booleans in [0,1]
+  - 12 in [0][10][20][30][40][50][60][70][80][90][100]
+  - 6 in [0][10][20][30][40][100]
+  - 6 in [0][80][100]
+  - 6 in [0][100]
+  - 6 in [0,1][34][67][100]
+  - 12 in [0,6]
+  - 18 in [0,7]
+  - 6 in [0,35]
+  - 6 in [0,36]
+  - 6 in [0,100]
+  - 12 in [21,57]
+  - 12 in [22,57]
+#kBoolOr: 30 (#literals: 72)
+#kLinear1: 33 (#enforced: 12)
+#kLinear2: 1'811
+#kLinear3: 36
+#kLinearN: 94 (#terms: 1'392)
+
+Starting presolve at 0.00s
+  3.26e-04s  0.00e+00d  [DetectDominanceRelations]
+  6.60e-03s  0.00e+00d  [PresolveToFixPoint] #num_loops=4 #num_dual_strengthening=3
+  2.69e-05s  0.00e+00d  [ExtractEncodingFromLinear] #potential_supersets=44 #potential_subsets=12
+[Symmetry] Graph for symmetry has 2'224 nodes and 5'046 arcs.
+[Symmetry] Symmetry computation done. time: 0.000374304 dtime: 0.00068988
+[Symmetry] #generators: 2, average support size: 12
+[Symmetry] 12 orbits with sizes: 2,2,2,2,2,2,2,2,2,2,...
+[Symmetry] Found orbitope of size 6 x 2
+[SAT presolve] num removable Booleans: 0 / 309
+[SAT presolve] num trivial clauses: 0
+[SAT presolve] [0s] clauses:570 literals:1152 vars:303 one_side_vars:268 simple_definition:35 singleton_clauses:0
+[SAT presolve] [3.0778e-05s] clauses:570 literals:1152 vars:303 one_side_vars:268 simple_definition:35 singleton_clauses:0
+[SAT presolve] [4.6758e-05s] clauses:570 literals:1152 vars:303 one_side_vars:268 simple_definition:35 singleton_clauses:0
+  1.10e-02s  9.68e-03d  [Probe] #probed=1'738 #new_bounds=12 #new_binary_clauses=1'111
+  2.34e-03s  0.00e+00d  [MaxClique] Merged 602(1374 literals) into 506(1960 literals) at_most_ones.
+  3.31e-04s  0.00e+00d  [DetectDominanceRelations]
+  1.89e-03s  0.00e+00d  [PresolveToFixPoint] #num_loops=2 #num_dual_strengthening=1
+  5.45e-04s  0.00e+00d  [ProcessAtMostOneAndLinear]
+  8.19e-04s  0.00e+00d  [DetectDuplicateConstraints] #without_enforcements=306
+  8.62e-05s  7.21e-06d  [DetectDominatedLinearConstraints] #relevant_constraints=114 #num_inclusions=42
+  1.94e-05s  0.00e+00d  [DetectDifferentVariables]
+  1.90e-04s  8.39e-06d  [ProcessSetPPC] #relevant_constraints=560 #num_inclusions=24
+  2.01e-05s  0.00e+00d  [FindAlmostIdenticalLinearConstraints]
+...
+</code></pre>
+<p>Given the complexity of the log, I developed a tool to visualize and comment on
+it. Copy and paste your log into
+<a href="https://cpsat-loganalyzer.krupke-algorithms.de/">the Log Analyzer</a> and it will
+highlight the most important details, explain every section, and point out the
+situations worth reacting to. Be sure to check out the examples.</p>
+<p><a href="https://cpsat-loganalyzer.krupke-algorithms.de/"><img src="https://img.shields.io/badge/Open-CP--SAT%20Log%20Analyzer-brightgreen?style=for-the-badge" alt="Open the Log Analyzer"></a>
+<a href="https://github.com/d-krupke/CP-SAT-Log-Analyzer"><img src="https://img.shields.io/badge/d--krupke-CP--SAT%20Log%20Analyzer-blue?style=for-the-badge&amp;logo=github" alt="d-krupke - CP-SAT Log Analyzer"></a></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/log_analyzer_overview.png" alt="The overview of a run"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/log_analyzer_overview.png" alt="The overview of a run"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">The overview the analyzer builds from a log (a different log than the one displayed above): the numbers that characterize the run, and a box for each situation it recognizes. Here it points out that the search ended with a gap of about 2%, which tells you whether finding a good solution or proving its quality is the harder part of your problem.</td></tr>
+</tbody>
+</table>
+</div>
+<p>We will revisit the logs in the next chapter.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>From my experience as a lecturer, I often encounter students who believe
+CP-SAT is stuck, only to discover that their model building includes an
+unnecessarily complex \( O(n^5) \) nested loop, which would take days to run. It
+is natural to assume that the issue lies with CP-SAT because it handles the
+hard part of solving the problem. However, even the seemingly simple part of
+model building can consume a lot of time if implemented incorrectly. By
+enabling logging, students could immediately see that the issue lies in their
+own code rather than with CP-SAT. This simple step can save a lot of time and
+frustration.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="time-limit-and-status"><a class="header" href="#time-limit-and-status">Time Limit and Status</a></h3>
+<p>When working with large or complex models, the CP-SAT solver may not always
+reach an optimal solution within a reasonable time frame and could potentially
+run indefinitely. Therefore, setting a time limit is advisable, particularly in
+a production environment, to prevent the solver from running endlessly. Even
+within a time limit, CP-SAT often finds a reasonably good solution, although it
+may not be proven optimal.</p>
+<p>Determining an appropriate time limit depends on various factors and usually
+requires some experimentation. I typically start with a time limit between 60
+and 300 seconds, as this provides a balance between not having to wait too long
+during model testing and giving the solver enough time to find a good solution.</p>
+<p>To set a time limit (in seconds) before running the solver, use the following
+command:</p>
+<!-- snippet: parameters/time_limit
+solver = cp_model.CpSolver()
+-->
+<pre><code class="language-python">solver.parameters.max_time_in_seconds = 60  # 60s time limit
+</code></pre>
+<p>After running the solver, it is important to check the status to determine
+whether an optimal solution, a feasible solution, or no solution at all has been
+found:</p>
+<!-- snippet: parameters/status
+model = cp_model.CpModel()
+solver = cp_model.CpSolver()
+-->
+<pre><code class="language-python">status = solver.solve(model)
+if status == cp_model.OPTIMAL or status == cp_model.FEASIBLE:
+    print("We have a solution.")
+else:
+    print("Help?! No solution available! :( ")
+</code></pre>
+<p>The possible status codes are:</p>
+<ul>
+<li><code>OPTIMAL</code> (4): An optimal solution has been found.</li>
+<li><code>FEASIBLE</code> (2): A feasible solution has been found, and a bound may be
+available to assess its quality via <code>solver.best_objective_bound</code>.</li>
+<li><code>INFEASIBLE</code> (3): No solution can satisfy all constraints.</li>
+<li><code>MODEL_INVALID</code> (1): The CP-SAT model is incorrectly specified.</li>
+<li><code>UNKNOWN</code> (0): No solution was found, and no infeasibility proof is available.
+A bound may still be available.</li>
+</ul>
+<p>To get the name from the status code, use <code>solver.status_name(status)</code>.</p>
+<p>In addition to limiting runtime, you can specify acceptable solution quality
+using <code>absolute_gap_limit</code> and <code>relative_gap_limit</code>. The absolute limit stops
+the solver when the solution is within a specified value of the bound. The
+relative limit stops the solver when the objective value (O) is within a
+specified ratio of the bound (B). To stop when the solution is (provably) within
+5% of the optimum, use:</p>
+<pre><code class="language-python">solver.parameters.relative_gap_limit = 0.05
+</code></pre>
+<p>For cases where progress stalls or for other reasons, solution callbacks can be
+used to halt the solver. With these, you can decide on every new solution if the
+solution is good enough or if the solver should continue searching for a better
+one. Unlike Gurobi, CP-SAT does not support adding lazy constraints from these
+callbacks (or at all), which is a significant limitation for problems requiring
+dynamic model adjustments.</p>
+<p>To add a solution callback, inherit from the base class
+<code>CpSolverSolutionCallback</code>. Documentation for this base class and its operations
+is available
+<a href="https://or-tools.github.io/docs/pdoc/ortools/sat/python/cp_model.html#CpSolverSolutionCallback">here</a>.</p>
+<!-- snippet: parameters/solution_callback
+model = cp_model.CpModel()
+x = model.new_int_var(0, 100, "x")
+model.maximize(x)
+solver = cp_model.CpSolver()
+-->
+<pre><code class="language-python">class MySolutionCallback(cp_model.CpSolverSolutionCallback):
+    def __init__(self, data):
+        cp_model.CpSolverSolutionCallback.__init__(self)
+        self.data = data  # Store data in the callback.
+
+    def on_solution_callback(self):
+        obj = self.objective_value  # Best solution value
+        bound = self.best_objective_bound  # Best bound
+        print(f"The current value of x is {self.Value(x)}")
+        if abs(obj - bound) &lt; 10:
+            self.StopSearch()  # Stop search for a better solution
+        # ...
+
+
+solver.solve(model, MySolutionCallback(None))
+</code></pre>
+<p>An
+<a href="https://github.com/google/or-tools/blob/stable/ortools/sat/samples/stop_after_n_solutions_sample_sat.py">official example using callbacks</a>
+is available.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Bounds in optimization can be a double-edged sword. On one hand, they indicate
+how close you are to the optimal solution within your chosen model, and they
+allow you to terminate the optimization process early if the solution is
+sufficiently close. On the other hand, they can be misleading for two key
+reasons. First, the bounds pertain to the optimization model and may give a
+false sense of quality, as neither the model nor the data are typically
+perfect. Second, in some cases, obtaining good bounds within a reasonable time
+may be impossible, yet the solution might still be good—you simply may not
+realize it. This can lead to wasted resources as you pursue tighter models or
+better approaches with little to no real benefit. While bounds are extremely
+useful, it is important to understand their origin and limitations, and not
+regard them as the final determinant of solution quality.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>Besides querying the objective value of the best solution and the best known
+bound, you can also access internal metrics such as <code>self.num_booleans</code>,
+<code>self.num_branches</code>, and <code>self.num_conflicts</code>. These metrics will be discussed
+later.</p>
+<p>As of version 9.10, CP-SAT also supports bound callbacks, which are triggered
+when the proven bound improves. Unlike solution callbacks, which activate upon
+finding new solutions, bound callbacks are useful for stopping the search when
+the bound is sufficiently good. The syntax for bound callbacks differs from that
+of solution callbacks, as they are implemented as free functions that directly
+access the solver object.</p>
+<!-- snippet: parameters/bound_callback -->
+<pre><code class="language-python">solver = cp_model.CpSolver()
+
+
+def bound_callback(bound):
+    print(f"New bound: {bound}")
+    if bound &gt; 100:
+        solver.stop_search()
+
+
+solver.best_bound_callback = bound_callback
+</code></pre>
+<p>Instead of using a simple function, you can also use a callable object to store
+a reference to the solver object. This approach allows you to define the
+callback outside the local scope, providing greater flexibility.</p>
+<!-- snippet: parameters/bound_callback_class -->
+<pre><code class="language-python">class BoundCallback:
+    def __init__(self, solver) -&gt; None:
+        self.solver = solver
+
+    def __call__(self, bound):
+        print(f"New bound: {bound}")
+        if bound &gt; 200:
+            print("Abort search due to bound")
+            self.solver.stop_search()
+</code></pre>
+<p>This method is more flexible than the solution callback and can be considered
+more Pythonic.</p>
+<p>Additionally, whenever there is a new solution or bound, a log message is
+generated. You can hook into the log output to decide when to stop the search
+using CP-SAT’s log callback.</p>
+<pre><code class="language-python">solver.parameters.log_search_progress = True  # Enable logging
+solver.log_callback = lambda msg: print("LOG:", msg)  # (str) -&gt; None
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Be careful when using callbacks, as they can slow down the solver
+significantly. Callbacks are often called frequently, forcing a switch back to
+the slower Python layer. I have often seen students frustrated by slow solver
+performance, only to discover that most of the solver’s time is spent in the
+callback function. Even if the operations within the callback are not complex,
+the time spent can add up quickly and affect overall performance.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="parallelization"><a class="header" href="#parallelization">Parallelization</a></h3>
+<p>CP-SAT is a portfolio-solver that uses different techniques to solve the
+problem. There is some information exchange between the different workers, but
+it does not split the solution space into different parts, thus, it does not
+parallelize the branch-and-bound algorithm as MIP-solvers do. This can lead to
+some redundancy in the search, but running different techniques in parallel will
+also increase the chance of running the right technique. Predicting which
+technique will be the best for a specific problem is often hard, thus, this
+parallelization can be quite useful.</p>
+<p>By default, CP-SAT leverages all available cores (including hyperthreading). You
+can control the parallelization of CP-SAT by setting the number of search
+workers.</p>
+<pre><code class="language-python">solver.parameters.num_workers = 8  # use 8 cores
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>For many models, you can boost performance by manually reducing the number of
+workers to match the number of physical cores, or even fewer. This can be
+beneficial for several reasons: it allows the remaining workers to run at a
+higher frequency, provides more memory bandwidth, and reduces potential
+interference between workers. However, be aware that reducing the number of
+workers might also decrease the overall chance of one of them making progress,
+as there are fewer directions being explored simultaneously.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>Here are the solvers used by CP-SAT 9.9 on different parallelization levels for
+an optimization problem and no additional specifications (e.g., decision
+strategies). Each row describes the addition of various solvers with respect to
+the previous row. Note that some parameters/constraints/objectives can change
+the parallelization strategy. Also check
+<a href="https://github.com/google/or-tools/blob/main/ortools/sat/docs/troubleshooting.md#improving-performance-with-multiple-workers">the official documentation</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th># Workers</th><th>Full Problem Subsolvers</th><th>First Solution Subsolvers</th><th>Incomplete Subsolvers</th><th>Helper Subsolvers</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>1</strong></td><td><code>default_lp</code></td><td>No solver</td><td>No solver</td><td>No solver</td></tr>
+<tr><td><strong>2</strong></td><td></td><td></td><td>+13 solvers: <code>feasibility_pump</code>, <code>graph_arc_lns</code>, <code>graph_cst_lns</code>, <code>graph_dec_lns</code>, <code>graph_var_lns</code>, <code>packing_precedences_lns</code>, <code>packing_rectangles_lns</code>, <code>packing_slice_lns</code>, <code>rins/rens</code>, <code>rnd_cst_lns</code>, <code>rnd_var_lns</code>, <code>scheduling_precedences_lns</code>, <code>violation_ls</code></td><td>+3 solvers: <code>neighborhood_helper</code>, <code>synchronization_agent</code>, <code>update_gap_integral</code></td></tr>
+<tr><td><strong>3</strong></td><td>+1 solver: <code>no_lp</code></td><td></td><td></td><td></td></tr>
+<tr><td><strong>4</strong></td><td>+1 solver: <code>max_lp</code></td><td></td><td></td><td></td></tr>
+<tr><td><strong>5</strong></td><td></td><td>+1 solver: <code>fj_short_default</code></td><td></td><td></td></tr>
+<tr><td><strong>6</strong></td><td>+1 solver: <code>quick_restart</code></td><td></td><td></td><td></td></tr>
+<tr><td><strong>7</strong></td><td>+1 solver: <code>reduced_costs</code></td><td></td><td></td><td></td></tr>
+<tr><td><strong>8</strong></td><td>+1 solver: <code>quick_restart_no_lp</code></td><td></td><td></td><td></td></tr>
+<tr><td><strong>12</strong></td><td>+2 solvers: <code>lb_tree_search</code>, <code>pseudo_costs</code></td><td>+2 solvers: <code>fj_long_default</code>, <code>fs_random</code></td><td></td><td></td></tr>
+<tr><td><strong>16</strong></td><td>+3 solvers: <code>objective_lb_search</code>, <code>objective_shaving_search_no_lp</code>, <code>probing</code></td><td>+1 solver: <code>fs_random_quick_restart</code></td><td></td><td></td></tr>
+<tr><td><strong>20</strong></td><td>+2 solvers: <code>objective_shaving_search_max_lp</code>, <code>probing_max_lp</code></td><td>+1 solver: <code>fj_short_lin_default</code></td><td></td><td></td></tr>
+<tr><td><strong>32</strong></td><td>+2 solvers: <code>objective_lb_search_max_lp</code>, <code>objective_lb_search_no_lp</code></td><td>+8 solvers: <code>fj_long_lin_default</code>, <code>fj_long_lin_random</code>, <code>fj_long_random</code>, <code>fj_short_lin_random</code>, <code>fj_short_random</code>, <code>fs_random_no_lp</code>, <code>fs_random_quick_restart_no_lp</code></td><td>+1 solver: <code>violation_ls(3)</code></td><td></td></tr>
+<tr><td><strong>64</strong></td><td></td><td>+11 solvers: <code>fj_long_default(2)</code>, <code>fj_long_lin_default(2)</code>, <code>fj_long_lin_random(2)</code>, <code>fj_long_random(2)</code>, <code>fj_short_default(2)</code>, <code>fj_short_lin_default(2)</code>, <code>fj_short_random(2)</code>, <code>fs_random(6)</code>, <code>fs_random_no_lp(6)</code>, <code>fs_random_quick_restart(6)</code>, <code>fs_random_quick_restart_no_lp(5)</code></td><td>+1 solver: <code>violation_ls(7)</code></td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Important steps:</p>
+<ul>
+<li>With a single worker, only the default subsolver is used.</li>
+<li>With two workers or more, CP-SAT starts using incomplete subsolvers, i.e.,
+heuristics such as LNS.</li>
+<li>With five workers, CP-SAT will also have a first solution subsolver.</li>
+<li>With 32 workers, all 15 full problem subsolvers are used.</li>
+<li>For more than 32 workers, primarily the number of first solution subsolvers is
+increased.</li>
+</ul>
+<p><strong>Full problem subsolvers</strong> are solvers that search the full problem space,
+e.g., by a branch-and-bound algorithm. Available full problem subsolvers are:</p>
+<ul>
+<li><code>default_lp</code>: LCG-based search with default linearization of the model.
+<ul>
+<li><code>max_lp</code>: Same as <code>default_lp</code> but with maximal linearization.</li>
+<li><code>no_lp</code>: Same as <code>default_lp</code> but without linearization.</li>
+</ul>
+</li>
+<li><code>lb_tree_search</code>: This solver is focussed on improving the proven bound, not
+on finding better solutions. By disproving the feasibility of the cheapest
+nodes in the search tree, it incrementally improves the bound, but has only
+little chances to find better solutions.</li>
+<li><code>objective_lb_search</code>: Also focussed on improving the bound by disproving the
+feasibility of the current lower bound.
+<ul>
+<li><code>objective_lb_search_max_lp</code>: With maximal linearization.</li>
+<li><code>objective_lb_search_no_lp</code>: Without linearization.</li>
+<li><code>objective_shaving_search_max_lp</code>: Should be quite similar to
+<code>objective_lb_search_max_lp</code>.</li>
+<li><code>objective_shaving_search_no_lp</code>: Should be quite similar to
+<code>objective_lb_search_no_lp</code>.</li>
+</ul>
+</li>
+<li><code>probing</code>: Fixing variables and seeing what happens.
+<ul>
+<li><code>probing_max_lp</code>: Same as probing but with maximal linearization.</li>
+</ul>
+</li>
+<li><code>pseudo_costs</code>: Uses pseudo costs for branching, which are computed from
+historical changes in objective bounds following certain branching decisions.</li>
+<li><code>quick_restart</code>: Restarts the search more eagerly. Restarts rebuild the search
+tree from scratch, but keep learned clauses. This allows to recover from bad
+decisions, and lead to smaller search trees by learning from the mistakes of
+the past.
+<ul>
+<li><code>quick_restart_no_lp</code>: Same as <code>quick_restart</code> but without linearization.</li>
+</ul>
+</li>
+<li><code>reduced_costs</code>: Uses the reduced costs of the linear relaxation for
+branching.</li>
+<li><code>core</code>: A strategy from the SAT-community that extracts unsatisfiable cores of
+the formula.</li>
+<li><code>fixed</code>: User-specified search strategy.</li>
+</ul>
+<p>You can modify the used subsolvers by <code>solver.parameters.subsolvers</code>,
+<code>solver.parameters.extra_subsolvers</code>, and <code>solver.parameters.ignore_subsolvers</code>.
+This can be interesting, e.g., if you are using CP-SAT especially because the
+linear relaxation is not useful (and the BnB-algorithm performing badly). There
+are even more options, but for these you can simply look into the
+<a href="https://github.com/google/or-tools/blob/49b6301e1e1e231d654d79b6032e79809868a70e/ortools/sat/sat_parameters.proto#L513">documentation</a>.
+Be aware that fine-tuning such a solver is not a simple task, and often you do
+more harm than good by tinkering around. However, I noticed that decreasing the
+number of search workers can actually improve the runtime for some problems.
+This indicates that at least selecting the right subsolvers that are best fitted
+for your problem can be worth a shot. For example <code>max_lp</code> is probably a waste
+of resources if you know that your model has a terrible linear relaxation. In
+this context I want to recommend having a look on some relaxed solutions when
+dealing with difficult problems to get a better understanding of which parts a
+solver may struggle with (use a linear programming solver, like Gurobi, for
+this).</p>
+<p>You can evaluate the performance of the different strategies by looking at the
+<code>Solutions</code> and <code>Objective bounds</code> blocks in the log. Here an example:</p>
+<pre><code>Solutions (7)             Num   Rank
+                'no_lp':    3  [1,7]
+        'quick_restart':    1  [3,3]
+  'quick_restart_no_lp':    3  [2,5]
+
+Objective bounds                     Num
+                  'initial_domain':    1
+             'objective_lb_search':    2
+       'objective_lb_search_no_lp':    4
+  'objective_shaving_search_no_lp':    1
+</code></pre>
+<p>For solutions, the first number is the number of solutions found by the
+strategy, the second number is the range of the ranks of the solutions. The
+value <code>[1,7]</code> indicates that the solutions found by the strategy have ranks
+between 1 and 7. In this case, it means that the strategy <code>no_lp</code> found the best
+and the worst solution.</p>
+<p>For objective bounds, the number indicates how often the strategy contributed to
+the best bound. For this example, it seems that the <code>no_lp</code> strategies are the
+most successful. Note that for both cases, it is more interesting, which
+strategies do not appear in the list.</p>
+<p>In the search log, you can also see at which time which subsolver contributed
+something. This log also includes the incomplete and first solution subsolvers.</p>
+<pre><code>#1       0.01s best:43    next:[6,42]     no_lp (fixed_bools=0/155)
+#Bound   0.01s best:43    next:[7,42]     objective_shaving_search_no_lp (vars=73 csts=120)
+#2       0.01s best:33    next:[7,32]     quick_restart_no_lp (fixed_bools=0/143)
+#3       0.01s best:31    next:[7,30]     quick_restart (fixed_bools=0/123)
+#4       0.01s best:17    next:[7,16]     quick_restart_no_lp (fixed_bools=2/143)
+#5       0.01s best:16    next:[7,15]     quick_restart_no_lp (fixed_bools=22/147)
+#Bound   0.01s best:16    next:[8,15]     objective_lb_search_no_lp
+#6       0.01s best:15    next:[8,14]     no_lp (fixed_bools=41/164)
+#7       0.01s best:14    next:[8,13]     no_lp (fixed_bools=42/164)
+#Bound   0.01s best:14    next:[9,13]     objective_lb_search
+#Bound   0.02s best:14    next:[10,13]    objective_lb_search_no_lp
+#Bound   0.04s best:14    next:[11,13]    objective_lb_search_no_lp
+#Bound   0.06s best:14    next:[12,13]    objective_lb_search
+#Bound   0.25s best:14    next:[13,13]    objective_lb_search_no_lp
+#Model   0.26s var:125/126 constraints:162/162
+#Model   2.24s var:124/126 constraints:160/162
+#Model   2.58s var:123/126 constraints:158/162
+#Model   2.91s var:121/126 constraints:157/162
+#Model   2.95s var:120/126 constraints:155/162
+#Model   2.97s var:109/126 constraints:140/162
+#Model   2.98s var:103/126 constraints:135/162
+#Done    2.98s objective_lb_search_no_lp
+#Done    2.98s quick_restart_no_lp
+#Model   2.98s var:66/126 constraints:91/162
+</code></pre>
+<p><strong>Incomplete subsolvers</strong> are solvers that do not search the full problem space,
+but work heuristically. Notable strategies are large neighborhood search (LNS)
+and feasibility pumps. The first one tries to find a better solution by changing
+only a few variables, the second one tries to make infeasible/incomplete
+solutions feasible. You can also run only the incomplete subsolvers by setting
+<code>solver.parameters.use_lns_only = True</code>, but this needs to be combined with a
+time limit, as the incomplete subsolvers do not know when to stop.</p>
+<p><strong>First solution subsolvers</strong> are strategies that try to find a first solution
+as fast as possible. They are often used to warm up the solver and to get a
+first impression of the problem.</p>
+<!-- Source on Parallelization in Gurobi and general opportunities -->
+<p>If you are interested in how Gurobi parallelizes its search, you can find a
+great video <a href="https://www.youtube.com/watch?v=FJz1UxaMWRQ">here</a>. Ed Rothberg
+also explains the general opportunities and challenges of parallelizing a
+solver, making it also interesting for understanding the parallelization of
+CP-SAT.</p>
+<!-- Give a disclaimer -->
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>This section could need some help as there is the possibility that I
+am mixing up some of the strategies, or am drawing wrong connections.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h4 id="importingexporting-models-for-comparison-on-different-hardware"><a class="header" href="#importingexporting-models-for-comparison-on-different-hardware">Importing/Exporting Models for Comparison on Different Hardware</a></h4>
+<p>If you want to compare the performance of different parallelization levels or
+different hardware, you can use the following code snippets to export a model.
+Instead of having to rebuild the model or share any code, you can then simply
+load the model on a different machine and run the solver.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>These functions are also available via
+<a href="https://github.com/d-krupke/cpsat-utils"><code>cpsat-utils</code></a>
+(<code>pip install cpsat-utils</code>) as <code>export_model</code> and <code>import_model</code>, tested
+across multiple ortools versions.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<!-- snippet: parameters/serialization -->
+<pre><code class="language-python">from ortools.sat.python import cp_model
+from ortools.sat import cp_model_pb2
+from google.protobuf import text_format
+from pathlib import Path
+
+def _detect_binary_mode(filename: str) -&gt; bool:
+    if filename.endswith((".txt", ".pbtxt", ".pb.txt")):
+        return False
+    if filename.endswith((".pb", ".bin", ".proto.bin", ".dat")):
+        return True
+    raise ValueError(f"Unknown extension for file: {filename}")
+
+# Changed in ortools 9.15: was model.Proto().SerializeToString() / text_format.MessageToString()
+# Now use model.export_to_file() which auto-detects format by extension
+def export_model(model: cp_model.CpModel, filename: str, binary: bool | None = None):
+    binary = _detect_binary_mode(filename) if binary is None else binary
+    # export_to_file uses .txt extension for text format, otherwise binary
+    # So we need to handle the mismatch for some extensions
+    if binary and filename.endswith(".txt"):
+        # Force binary even with .txt extension - use temp file
+        temp_file = filename + ".pb"
+        model.export_to_file(temp_file)
+        Path(filename).write_bytes(Path(temp_file).read_bytes())
+        Path(temp_file).unlink()
+    elif not binary and not filename.endswith(".txt"):
+        # Force text even without .txt extension
+        temp_file = filename + ".txt"
+        model.export_to_file(temp_file)
+        Path(filename).write_text(Path(temp_file).read_text())
+        Path(temp_file).unlink()
+    else:
+        model.export_to_file(filename)
+
+# Changed in ortools 9.15: was model.Proto().ParseFromString() / text_format.Parse()
+# Now use model.Proto().parse_text_format() for text, or cp_model_pb2 for binary
+def import_model(filename: str, binary: bool | None = None) -&gt; cp_model.CpModel:
+    binary = _detect_binary_mode(filename) if binary is None else binary
+    model = cp_model.CpModel()
+    if binary:
+        # Parse binary via standard protobuf, then convert to text for import
+        proto = cp_model_pb2.CpModelProto()
+        proto.ParseFromString(Path(filename).read_bytes())
+        model.Proto().parse_text_format(text_format.MessageToString(proto))
+    else:
+        model.Proto().parse_text_format(Path(filename).read_text())
+    return model
+</code></pre>
+<p>The binary mode is more efficient and should be used for large models. The text
+mode is human-readable and can be easier shared and compared.</p>
+<h3 id="hints"><a class="header" href="#hints">Hints</a></h3>
+<p>If you have a good intuition about how the solution might look—perhaps from
+solving a similar model or using a good heuristic—you can inform CP-SAT to
+incorporate this knowledge into its search. Some workers will try to follow
+these hints, which can significantly improve the solver’s performance if they
+are good. If the hints actually represent a feasible solution, the solver can
+use them to prune the search space of all branches that have worse bounds than
+the hints.</p>
+<pre><code class="language-python">model.add_hint(x, 1)  # Suggest that x will probably be 1
+model.add_hint(y, 2)  # Suggest that y will probably be 2
+</code></pre>
+<p>For more examples, refer to
+<a href="https://github.com/google/or-tools/blob/stable/ortools/sat/samples/solution_hinting_sample_sat.py">the official example</a>.
+We will also see how to utilize hints for multi-objective optimization in the
+<a href="coding_patterns.html#06-coding-patterns">Coding Patterns</a> chapter.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Hints can significantly improve solver performance, especially if it struggles
+to find a good initial solution (as indicated in the logs). This practice is
+often called <strong>warm-starting</strong> the solver. You do not need to provide values
+for all auxiliary variables, but if you use integer variables to approximate
+continuous variables, it is beneficial to provide hints for these. CP-SAT may
+struggle with quickly completing the solution, and only completed solutions
+can be used for pruning the search space. If CP-SAT needs a long time to
+complete the solution from the hint, it may have wasted a lot of time in
+branches it could otherwise have pruned.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>To verify that your hints are feasible, you can temporarily fix variables to
+their hinted values and check if the model becomes infeasible. This is also
+available as <code>assert_hint_feasible</code> in
+<a href="https://github.com/d-krupke/cpsat-utils"><code>cpsat-utils</code></a>.</p>
+<!-- snippet: parameters/check_hints
+model = cp_model.CpModel()
+x = model.new_int_var(0, 100, "x")
+model.add_hint(x, 42)
+solver = cp_model.CpSolver()
+-->
+<pre><code class="language-python">solver.parameters.fix_variables_to_their_hinted_value = True
+status = solver.solve(model)
+if status == cp_model.INFEASIBLE:
+    print("Hints are conflicting or infeasible!")
+</code></pre>
+<p>If you suspect that your hints are not being utilized, it might indicate a
+logical error in your model or a bug in your code. This approach reliably
+detects infeasible hints by forcing the solver to use the exact hinted values.</p>
+<p>There is also <code>solver.parameters.debug_crash_on_bad_hint = True</code>, which crashes
+the solver if it cannot complete hints into a feasible solution. However, this
+feature is unreliable: it only triggers in multi-worker mode, depends on a race
+condition between workers, and is controlled by <code>hint_conflict_limit</code> (default:
+10). The <code>fix_variables_to_their_hinted_value</code> approach above is simpler and
+deterministic.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>In older versions of CP-SAT, hints could sometimes visibly slow down the
+solver, even if they were correct but not optimal. While this issue seems
+resolved in the latest versions, it is important to note that bad hints can
+still cause slowdowns by guiding the solver in the wrong direction.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>Often, you may need to explore the impact of forcing certain variables to
+specific values. To avoid copying the entire model multiple times to set the
+values of variables explicitly, you can also use hints to fix variables their
+hinted value with the following parameter:</p>
+<pre><code class="language-python">solver.parameters.fix_variables_to_their_hinted_value = True
+</code></pre>
+<p>Hints can be cleared afterwards by calling <code>model.clear_hints()</code>, allowing you
+to test other hints without duplicating the model. While you cannot add complex
+expressions directly, fixing variables enables you to experiment with more
+intricate constraints without model duplication. For temporary complex
+constraints, model copying using <code>model.CopyFrom</code> may still be necessary, along
+with variable copying.</p>
+<p>You can also use this function to complete hints for auxiliary variables, which
+are often tedious and error-prone to set manually. To do so, invoke the function
+below before solving the model. Adjust the time limit based on the difficulty of
+completing the hint. If the values can be determined through simple propagation,
+even large models can be processed quickly. This function is also available as
+<code>complete_hint</code> in <a href="https://github.com/d-krupke/cpsat-utils"><code>cpsat-utils</code></a>.</p>
+<!-- snippet: parameters/complete_hint -->
+<pre><code class="language-python">def complete_hint(
+    model: cp_model.CpModel,
+    time_limit: float = 10.0,
+) -&gt; bool:
+    """
+    Complete partial hints into a full variable assignment.
+
+    CP-SAT only benefits from complete hints (all variables hinted).
+    This function does a quick solve with hinted variables fixed,
+    then sets hints for all remaining variables based on the solution.
+
+    Returns True if hints were successfully completed, False otherwise.
+    On failure, the model's hints are left unchanged.
+    """
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = time_limit
+    solver.parameters.fix_variables_to_their_hinted_value = True
+    status = solver.solve(model)
+    if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        logging.warning(
+            "Unable to complete hint: status %s. Hints are left unchanged.",
+            solver.status_name(status),
+        )
+        return False
+
+    model.clear_hints()
+    for i in range(len(model.proto.variables)):
+        var = model.get_int_var_from_proto_index(i)
+        model.add_hint(var, solver.value(var))
+    return True
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>During presolve, the model is modified. For example, symmetries may be broken
+by prohibiting equivalent variations of the same solution. While such
+modifications can significantly improve performance by reducing the search
+space, they make it difficult to maintain the feasibility of hints, e.g., if a
+hint corresponds to a pruned variation.
+Unfortunately, CP-SAT has historically struggled to preserve the feasibility
+of hints through presolve. Although some issues have been resolved in earlier
+versions, I am still encountering this behavior in recent releases.
+As a workaround, you can instruct CP-SAT to retain all feasible solutions
+during presolve by setting:</p>
+<pre><code class="language-python">solver.parameters.keep_all_feasible_solutions_in_presolve = True
+</code></pre>
+<p>However, enabling this parameter may degrade solver performance. If you
+observe that hints become infeasible after presolve, you should experimentally
+determine whether maintaining feasible hints or doing the full presolve is
+more beneficial.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h2 id="reinforcing-the-model"><a class="header" href="#reinforcing-the-model">Reinforcing the Model</a></h2>
+<p>For advanced users working with CP-SAT incrementally—i.e., modifying and solving
+the model multiple times—the following parameter may be of interest:</p>
+<pre><code class="language-python">solver.parameters.fill_tightened_domains_in_response = True
+</code></pre>
+<p>When you remove the objective function and solve the feasibility version of your
+model, the solver returns tightened domains for the variables. This can
+significantly reduce the search space, improving solver performance, especially
+when solving the model multiple times with different objectives or additional
+constraints.</p>
+<p>However, if the objective function is left in place, feasible solutions may be
+excluded from the search space. These solutions might become relevant if the
+objective or constraints are altered later.</p>
+<p>Enabling this parameter does not modify the model itself; rather, it provides a
+list of tightened variable domains in the response object which you can then use
+in your model.</p>
+<pre><code class="language-python"># Example after solving the model
+for i, v in enumerate(self.model.proto.variables):
+    print(f"Tightened domain for variable {i} '{v.name}' is {solver.response_proto.tightened_variables[i].domain}")
+</code></pre>
+<h3 id="assumptions"><a class="header" href="#assumptions">Assumptions</a></h3>
+<p>Another way to explore the impact of forcing certain variables to specific
+values is by means of assumptions, which is a common feature in many SAT
+solvers. Unlike fixing hinted values, assumptions are restricted to boolean
+literals in CP-SAT.</p>
+<!-- snippet: parameters/assumptions
+model = cp_model.CpModel()
+-->
+<pre><code class="language-python">b1 = model.new_bool_var("b1")
+b2 = model.new_bool_var("b2")
+b3 = model.new_bool_var("b3")
+
+model.add_assumptions([b1, ~b2])  # assume b1=True, b2=False
+model.add_assumption(b3)  # assume b3=True (single literal)
+# ... solve again and analyze ...
+model.clear_assumptions()  # clear all assumptions
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/info_platypus.webp" alt="info_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>While incremental SAT solvers can reuse learned clauses from previous runs
+despite changes in assumptions, CP-SAT does not support this feature. Its
+solver is stateless and always starts from scratch.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>While assumptions can be used to explore different assignments of Boolean
+variables without reconstructing the model, CP-SAT offers a more powerful
+feature: the extraction of unsatisfiable cores from infeasible models. This
+capability is particularly useful for model debugging. By enabling constraints
+conditionally using <code>only_enforce_if(b)</code> and adding <code>b</code> as an assumption, one
+can isolate sources of infeasibility. If the model proves infeasible, CP-SAT can
+return a minimal subset of the assumptions, and thus the corresponding
+constraints, that lead to the conflict.</p>
+<p>Consider the following example. Suppose we have a model with three integer
+variables \( x \), \( y \), and \( z \), along with the following constraints:</p>
+<ol>
+<li>\( x + y \leq 4 \)</li>
+<li>\( x + z \leq 2 \)</li>
+<li>\( z \geq 4 \)</li>
+</ol>
+<p>Since all variables are non-negative integers, this model is clearly infeasible
+due to the incompatibility between constraints (2) and (3). When dealing with
+larger models, identifying the source of infeasibility can be challenging.
+However, by using assumptions in conjunction with
+<code>sufficient_assumptions_for_infeasibility</code>, CP-SAT can automatically identify
+which constraints are responsible.</p>
+<pre><code class="language-python">from ortools.sat.python import cp_model
+
+model = cp_model.CpModel()
+
+# Integer variables
+x = model.new_int_var(0, 100, 'x')
+y = model.new_int_var(0, 100, 'y')
+z = model.new_int_var(0, 100, 'z')
+
+# Constraints
+indicator_1 = model.new_bool_var('Indicator 1: x + y &lt;= 4')
+model.add(x + y &lt;= 4).only_enforce_if(indicator_1)
+indicator_2 = model.new_bool_var('Indicator 2: x + z &lt;= 2')
+model.add(x + z &lt;= 2).only_enforce_if(indicator_2)
+indicator_3 = model.new_bool_var('Indicator 3: z &gt;= 4')
+model.add(z &gt;= 4).only_enforce_if(indicator_3)
+
+# Assumptions
+model.add_assumptions([indicator_1, indicator_2, indicator_3])
+
+# Solve
+solver = cp_model.CpSolver()
+status = solver.solve(model)
+
+assert status == cp_model.INFEASIBLE
+
+print("Minimal unsat core:")
+for var_index in solver.sufficient_assumptions_for_infeasibility():
+    print(f"{var_index}: '{model.proto.variables[var_index].name}'")
+</code></pre>
+<p>This produces the following output:</p>
+<pre><code>Minimal unsat core:
+4: 'Indicator 2: x + z &lt;= 2'
+5: 'Indicator 3: z &gt;= 4'
+</code></pre>
+<p>Unfortunately, not all constraints in CP-SAT support reification. However,
+lower-level constraints, where infeasibilities are most likely to occur,
+typically do. For higher-level constraints, workarounds may exist to express
+them in a reifiable form.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/book_platypus.webp" alt="book_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>You can find more information on this in the
+<a href="https://cpmpy.readthedocs.io/en/latest/unsat_core_extraction.html">CPMpy documentation</a>,
+a modelling library that also supports CP-SAT as backend.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="presolve"><a class="header" href="#presolve">Presolve</a></h3>
+<p>The CP-SAT solver includes a presolve step that simplifies the model before
+solving it. This step can significantly reduce the search space and enhance
+performance. However, presolve can be time-consuming, particularly for large
+models. If your model is relatively simple—meaning there are few genuinely
+challenging decisions for CP-SAT to make—and you notice that presolve is taking
+a long time while the search itself is fast, you might consider reducing the
+presolve effort.</p>
+<p>For example, you can disable presolve entirely with:</p>
+<!-- snippet: parameters/disable_presolve
+solver = cp_model.CpSolver()
+-->
+<pre><code class="language-python">solver.parameters.cp_model_presolve = False
+</code></pre>
+<p>However, this approach might be too drastic, so you may prefer to limit presolve
+rather than disabling it completely.</p>
+<p>To reduce the number of presolve iterations, you can use:</p>
+<!-- snippet: parameters/presolve_iterations
+solver = cp_model.CpSolver()
+-->
+<pre><code class="language-python">solver.parameters.max_presolve_iterations = 3
+</code></pre>
+<p>You can also limit specific presolve techniques. For instance, you can constrain
+the time or intensity of probing, which is a technique that tries to fix
+variables and observe the outcome. Although probing can be powerful, it is also
+time-intensive.</p>
+<!-- snippet: parameters/probing
+solver = cp_model.CpSolver()
+-->
+<pre><code class="language-python">solver.parameters.cp_model_probing_level = 1
+solver.parameters.presolve_probing_deterministic_time_limit = 5
+</code></pre>
+<p>There are additional parameters available to control presolve. Before making
+adjustments, I recommend reviewing the solver log to identify which aspects of
+presolve are causing long runtimes.</p>
+<p>Keep in mind that reducing presolve increases the risk of failing to solve more
+complex models. Ensure that you are not sacrificing performance on more
+challenging instances just to speed up simpler cases.</p>
+<h3 id="adding-your-own-subsolver-to-the-portfolio"><a class="header" href="#adding-your-own-subsolver-to-the-portfolio">Adding Your Own Subsolver to the Portfolio</a></h3>
+<p>As we have seen, CP-SAT uses a portfolio of different subsolvers, each
+configured with varying settings (e.g., different levels of linearization) to
+solve the model. You can also define your own subsolver with a specific
+configuration. It is important not to modify the parameters at the top level, as
+this would affect all subsolvers, including the LNS-workers. Doing so could
+disrupt the balance of the portfolio, potentially activating costly techniques
+for the LNS-workers, which could slow them down to the point of being
+ineffective. Additionally, you risk creating a default subsolver incompatible
+with your model - such as one that requires an objective function - causing
+CP-SAT to exclude most or all subsolvers from the portfolio, resulting in a
+solver that is either inefficient or nonfunctional.</p>
+<p>For example, in packing problems, certain expensive propagation techniques can
+significantly speed up the search but can also drastically slow it down if
+misused. To handle this, you can add a single subsolver that applies these
+techniques. If the parameters do not help, only one worker will be slowed down,
+while the rest of the portfolio remains unaffected. However, if the parameters
+are beneficial, that worker can share its solutions and (variable) bounds with
+the rest of the portfolio, boosting overall performance.</p>
+<p>Here is how you can define and add a custom subsolver:</p>
+<pre><code class="language-python">from ortools.sat import sat_parameters_pb2
+
+packing_subsolver = sat_parameters_pb2.SatParameters()
+packing_subsolver.name = "MyPackingSubsolver"
+packing_subsolver.use_area_energetic_reasoning_in_no_overlap_2d = True
+packing_subsolver.use_energetic_reasoning_in_no_overlap_2d = True
+packing_subsolver.use_timetabling_in_no_overlap_2d = True
+packing_subsolver.max_pairs_pairwise_reasoning_in_no_overlap_2d = 5_000
+
+# Add the subsolver to the portfolio
+solver.parameters.subsolver_params.append(packing_subsolver)  # Define the subsolver
+solver.parameters.extra_subsolvers.append(
+    packing_subsolver.name
+)  # Activate the subsolver
+</code></pre>
+<p>After adding the subsolver, you can check the log to verify that it is included
+in the list of active subsolvers. If it is not shown, you probably used
+parameters incompatible with the model, causing the subsolver to be excluded.</p>
+<pre><code>8 full problem subsolvers: [MyPackingSubsolver, default_lp, max_lp, no_lp, probing, probing_max_lp, quick_restart, quick_restart_no_lp]
+</code></pre>
+<p>If you want to find out how the existing subsolvers are configured, you can
+check out the
+<a href="https://github.com/google/or-tools/blob/stable/ortools/sat/cp_model_search.cc">cp_model_search.cc</a>
+file in the OR-Tools repository.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>You can also overwrite the parameters of an existing subsolver by using the
+same name. Only the parameters you explicitly change will be updated, while
+the others will remain as they are. Additionally, you can add multiple
+subsolvers to the portfolio, but keep in mind that doing so might push some
+predefined subsolvers out of the portfolio if there are not enough workers
+available.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="decision-strategy"><a class="header" href="#decision-strategy">Decision Strategy</a></h3>
+<p>In the end of this section, a more advanced parameter that looks interesting for
+advanced users as it gives some insights into the search algorithm. It can be
+useful in combination with <code>solver.parameters.enumerate_all_solutions = True</code> to
+specify the order in which all solutions are iterated. It can also have some
+impact on the search performance for normal optimization, but this is often hard
+to predict, thus, you should leave the following parameters unless you have a
+good reason to change them.</p>
+<p>We can tell CP-SAT, how to branch (or make a decision) whenever it can no longer
+deduce anything via propagation. For this, we need to provide a list of the
+variables (order may be important for some strategies), define which variable
+should be selected next (fixed variables are automatically skipped), and define
+which value should be probed.</p>
+<p>We have the following options for variable selection:</p>
+<ul>
+<li><code>CHOOSE_FIRST</code>: the first not-fixed variable in the list.</li>
+<li><code>CHOOSE_LOWEST_MIN</code>: the variable that could (potentially) take the lowest
+value.</li>
+<li><code>CHOOSE_HIGHEST_MAX</code>: the variable that could (potentially) take the highest
+value.</li>
+<li><code>CHOOSE_MIN_DOMAIN_SIZE</code>: the variable that has the fewest feasible
+assignments.</li>
+<li><code>CHOOSE_MAX_DOMAIN_SIZE</code>: the variable the has the most feasible assignments.</li>
+</ul>
+<p>For the value/domain strategy, we have the options:</p>
+<ul>
+<li><code>SELECT_MIN_VALUE</code>: try to assign the smallest value.</li>
+<li><code>SELECT_MAX_VALUE</code>: try to assign the largest value.</li>
+<li><code>SELECT_LOWER_HALF</code>: branch to the lower half.</li>
+<li><code>SELECT_UPPER_HALF</code>: branch to the upper half.</li>
+<li><code>SELECT_MEDIAN_VALUE</code>: try to assign the median value.</li>
+</ul>
+<pre><code class="language-python">model.add_decision_strategy([x], cp_model.CHOOSE_FIRST, cp_model.SELECT_MIN_VALUE)
+
+# your can force CP-SAT to follow this strategy exactly
+solver.parameters.search_branching = cp_model.FIXED_SEARCH
+</code></pre>
+<p>For example for <a href="https://en.wikipedia.org/wiki/Graph_coloring">coloring</a> (with
+integer representation of the color), we could order the variables by decreasing
+neighborhood size (<code>CHOOSE_FIRST</code>) and then always try to assign the lowest
+color (<code>SELECT_MIN_VALUE</code>). This strategy should perform an implicit
+kernelization, because if we need at least \( k \) colors, the vertices with less
+than \( k \) neighbors are trivial (and they would not be relevant for any
+conflict). Thus, by putting them at the end of the list, CP-SAT will only
+consider them once the vertices with higher degree could be colored without any
+conflict (and then the vertices with lower degree will, too). Another strategy
+may be to use <code>CHOOSE_LOWEST_MIN</code> to always select the vertex that has the
+lowest color available. Whether this will actually help, has to be evaluated:
+CP-SAT will probably notice by itself which vertices are the critical ones after
+some conflicts.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>I played around a little with selecting a manual search strategy. But even for
+the coloring, where this may even seem smart, it only gave an advantage for a
+bad model and after improving the model by symmetry breaking, it performed
+worse. Further, I assume that CP-SAT can learn the best strategy (Gurobi does
+such a thing, too) much better dynamically on its own.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<hr>
+<hr>
+<p><em>The <strong>CP-SAT Primer</strong> is maintained by <a href="https://github.com/d-krupke">Dominik Krupke</a> at the <a href="https://www.ibr.cs.tu-bs.de/alg/index.html">Algorithms Division, TU Braunschweig</a>, and is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>. <a href="https://github.com/d-krupke/cpsat-primer/pulls">Contributions are welcome</a>.</em></p>
+<p><em>If you find the primer helpful, consider leaving a ⭐ on <a href="https://github.com/d-krupke/cpsat-primer">GitHub (750⭐)</a> or <a href="https://www.linkedin.com/in/dominik-krupke-9869b2241/">sharing your feedback/experience</a>. Your support helps improve and sustain this free resource.</em></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="advanced_modelling.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="understanding_the_log.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="advanced_modelling.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="understanding_the_log.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

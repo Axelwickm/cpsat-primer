@@ -1,0 +1,502 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <meta name="robots" content="noindex, nofollow">
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Example - The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-8ef3ddfa.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-7587a4b2.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/edit/main/chapters/./example.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- This file was generated by the `.scripts/build.py` script. Do not edit it manually. -->
+<!-- EDIT THIS PART VIA example.md -->
+<p><a name="02-example"></a></p>
+<h2 id="a-simple-example"><a class="header" href="#a-simple-example">A Simple Example</a></h2>
+<!-- START_SKIP_FOR_README -->
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/logo_example.webp" alt="Example Cover"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/logo_example.webp" alt="Example Cover"></span></label></p>
+<!-- STOP_SKIP_FOR_README -->
+<p>Before we dive into any internals, let us take a quick look at a simple
+application of CP-SAT. This example is so simple that you could solve it by
+hand, but know that CP-SAT would (probably) be fine with you adding a thousand
+(maybe even ten- or hundred-thousand) variables and constraints more. The basic
+idea of using CP-SAT is, analogous to MIPs, to define an optimization problem in
+terms of variables, constraints, and objective function, and then let the solver
+find a solution for it. We call such a formulation that can be understood by the
+corresponding solver a <em>model</em> for the problem. For people not familiar with
+this
+<a href="https://en.wikipedia.org/wiki/Declarative_programming">declarative approach</a>,
+you can compare it to SQL, where you also just state what data you want, not how
+to get it. However, it is not purely declarative, because it can still make a
+huge(!) difference how you model the problem and getting that right takes some
+experience and understanding of the internals. You can still get lucky for
+smaller problems (let us say a few hundred to thousands of variables) and obtain
+optimal solutions without having an idea of what is going on. The solvers can
+handle more and more ‘bad’ problem models effectively with every year.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/info_platypus.webp" alt="info_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>A <strong>model</strong> in mathematical programming refers to a mathematical description
+of a problem, consisting of variables, constraints, and optionally an
+objective function that can be understood by the corresponding solver class.
+<em>Modelling</em> refers to transforming a problem (instance) into the corresponding
+framework, e.g., by making all constraints linear as required for Mixed
+Integer Linear Programming. Be aware that the
+<a href="https://en.wikipedia.org/wiki/SAT_solver">SAT</a>-community uses the term
+<em>model</em> to refer to a (feasible) variable assignment, i.e., solution of a
+SAT-formula. If you struggle with this terminology, maybe you want to read
+this short guide on
+<a href="https://www.gurobi.com/resources/blog/optimization-models-101-types-tips-and-resources">Optimization Models 101</a>.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>Our first problem has no deeper meaning, except for showing the basic workflow
+of creating the variables (x and y), adding the constraint \( x+y&lt;=30 \) on them,
+setting the objective function (maximize \( 30x + 50y \)), and obtaining a solution:</p>
+<!-- snippet: example/first_model -->
+<pre><code class="language-python">from ortools.sat.python import cp_model
+
+model = cp_model.CpModel()
+
+# Variables
+x = model.new_int_var(0, 100, "x")
+y = model.new_int_var(0, 100, "y")
+
+# Constraints
+model.add(x + y &lt;= 30)
+
+# Objective
+model.maximize(30 * x + 50 * y)
+
+# Solve
+solver = cp_model.CpSolver()
+status_code = solver.solve(model)
+status_name = solver.status_name(status_code)
+
+# Print the solver status and the optimal solution.
+print(f"{status_name} ({status_code})")
+print(f"x={solver.value(x)},  y={solver.value(y)}")
+</code></pre>
+<pre><code>OPTIMAL (4)
+x=0,  y=30
+</code></pre>
+<p>Pretty easy, right? For solving a generic problem, not just one specific
+instance, you would of course create a dictionary or list of variables and use
+something like <code>model.add(sum(vars)&lt;=n)</code>, because you do not want to create the
+model by hand for larger instances.</p>
+<p>The solver can return five different statuses:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Status</th><th>Code</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code>UNKNOWN</code></td><td>0</td><td>The solver has not run for long enough.</td></tr>
+<tr><td><code>MODEL_INVALID</code></td><td>1</td><td>The model is invalid. You will rarely see that status.</td></tr>
+<tr><td><code>FEASIBLE</code></td><td>2</td><td>The model has a feasible, but not necessarily optimal, solution. If your model does not have an objective, every feasible model will return <code>OPTIMAL</code>, which may be counterintuitive.</td></tr>
+<tr><td><code>INFEASIBLE</code></td><td>3</td><td>The model has no feasible solution. This means that your constraints are too restrictive.</td></tr>
+<tr><td><code>OPTIMAL</code></td><td>4</td><td>The model has an optimal solution. If your model does not have an objective, <code>OPTIMAL</code> is returned instead of <code>FEASIBLE</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>The status <code>UNBOUNDED</code> does <em>not</em> exist, as CP-SAT does not have unbounded
+variables. Classical MIP solvers allow unbounded variables, which can lead to
+unbounded solutions, meaning that the objective function can grow indefinitely
+without reaching a maximum or minimum value. In constraint programming,
+unbounded domains are usually neither allowed nor useful. However, in linear
+programming, they are important, e.g., when exploiting duality.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>For larger models, CP-SAT will unfortunately not always able to compute an
+optimal solution. However, the good news is that the solver will likely still
+find a satisfactory solution and provide a bound on the optimal solution. Once
+you reach this point, understanding how to interpret the solver’s log becomes
+crucial for analyzing the solver’s performance. We will learn more about this
+later.</p>
+<h3 id="mathematical-model"><a class="header" href="#mathematical-model">Mathematical Model</a></h3>
+<p>The mathematical model of the code above would usually be written by experts
+something like this:</p>
+<p>\[
+\max 30x + 50y
+\]</p>
+<p>\[
+\text{s.t. } x+y \leq 30
+\]</p>
+<p>\[
+\quad 0\leq x \leq 100
+\]</p>
+<p>\[
+\quad 0\leq y \leq 100
+\]</p>
+<p>\[
+x,y \in \mathbb{Z}
+\]</p>
+<p>The <code>s.t.</code> stands for <code>subject to</code>, sometimes also read as <code>such that</code>.</p>
+<h3 id="overloading"><a class="header" href="#overloading">Overloading</a></h3>
+<p>One aspect of using CP-SAT solver that often poses challenges for learners is
+understanding operator overloading in Python and the distinction between the two
+types of variables involved. In this context, <code>x</code> and <code>y</code> serve as mathematical
+variables. That is, they are placeholders that will only be assigned specific
+values during the solving phase. To illustrate this more clearly, let us explore
+an example within the Python shell:</p>
+<pre><code class="language-pycon">&gt;&gt;&gt; model = cp_model.CpModel()
+&gt;&gt;&gt; x = model.new_int_var(0, 100, "x")
+&gt;&gt;&gt; x
+x(0..100)
+&gt;&gt;&gt; type(x)
+&lt;class 'ortools.sat.python.cp_model.IntVar'&gt;
+&gt;&gt;&gt; x + 1
+sum(x(0..100), 1)
+&gt;&gt;&gt; x + 1 &lt;= 1
+&lt;ortools.sat.python.cp_model.BoundedLinearExpression object at 0x7d8d5a765df0&gt;
+</code></pre>
+<p>In this example, <code>x</code> is not a conventional number but a placeholder defined to
+potentially assume any value between 0 and 100. When 1 is added to <code>x</code>, the
+result is a new placeholder representing the sum of <code>x</code> and 1. Similarly,
+comparing this sum to 1 produces another placeholder, which encapsulates the
+comparison of the sum with 1. These placeholders do not hold concrete values at
+this stage but are essential for defining constraints within the model.
+Attempting operations like <code>if x + 1 &lt;= 1: print("True")</code> will trigger a
+<code>NotImplementedError</code>, as the condition <code>x+1&lt;=1</code> cannot be evaluated directly.</p>
+<p>Although this approach to defining models might initially seem perplexing, it
+facilitates a closer alignment with mathematical notation, which in turn can
+make it easier to identify and correct errors in the modeling process.</p>
+<h3 id="more-examples"><a class="header" href="#more-examples">More examples</a></h3>
+<p>If you are not yet satisfied,
+<a href="https://github.com/google/or-tools/tree/stable/examples/notebook/sat">this folder contains many Jupyter Notebooks with examples from the developers</a>.
+For example</p>
+<ul>
+<li><a href="https://github.com/google/or-tools/blob/stable/examples/notebook/sat/multiple_knapsack_sat.ipynb">multiple_knapsack_sat.ipynb</a>
+shows how to solve a multiple knapsack problem.</li>
+<li><a href="https://github.com/google/or-tools/blob/stable/examples/notebook/sat/nurses_sat.ipynb">nurses_sat.ipynb</a>
+shows how to schedule the shifts of nurses.</li>
+<li><a href="https://github.com/google/or-tools/blob/stable/examples/notebook/sat/bin_packing_sat.ipynb">bin_packing_sat.ipynb</a>
+shows how to solve a bin packing problem.</li>
+<li>… (if you know more good examples I should mention here, please let me
+know!)</li>
+</ul>
+<p>Further, you can find an extensive and beginner-friendly example on scheduling
+workers
+<a href="https://pganalyze.com/blog/a-practical-introduction-to-constraint-programming-using-cp-sat">here</a>.</p>
+<p>Now that you have seen a minimal model, let us explore the various options
+available for problem modeling. While an experienced optimizer might be able to
+handle most problems using just the elements previously discussed, clearly
+expressing your intentions can help CP-SAT optimize your problem more
+effectively.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 85%;">
+<p>Optimization problems are everywhere in the real world. If you want a quick
+overview of practical applications, the video
+<a href="https://www.youtube.com/watch?v=bWbCjedszc0&amp;list=PLHiHZENG6W8B7f6OEiDg5Gj0Jz35iZ17Z&amp;index=3">Optimization 360 (Optimization Everywhere)</a>
+from Gurobi’s Opti 202 Training highlights a variety of domains where
+optimization plays a key role.
+Here is a summary table of example problems from the video:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th><strong>Problem / Domain</strong></th><th><strong>Optimization Challenge</strong></th></tr>
+</thead>
+<tbody>
+<tr><td>Milk &amp; Dairy Processing</td><td>Blend raw milk with varying fat/protein contents into consistent end products like milk, butter, and cheese.</td></tr>
+<tr><td>Power Grid Operation</td><td>Plan and dispatch electricity generation across multiple time horizons while maintaining grid stability and regulatory requirements.</td></tr>
+<tr><td>Pet Food Formulation</td><td>Choose ingredient mixes that minimize cost while meeting nutritional constraints and availability limits.</td></tr>
+<tr><td>Car Supply Chain &amp; Inventory</td><td>Decide which car models and configurations to stock at dealerships to balance demand, customization, and inventory costs.</td></tr>
+<tr><td>Environmental Compliance (Toyota)</td><td>Allocate vehicle production across markets to meet diverse emissions and fuel-efficiency regulations at minimal cost.</td></tr>
+<tr><td>Parts Logistics &amp; Pre-Sequencing (Audi)</td><td>Sequence thousands of car parts into limited staging areas and deliver them to the assembly line in the correct order.</td></tr>
+<tr><td>School Redistricting</td><td>Assign students to schools under constraints like capacity, travel distance, community continuity, and fairness.</td></tr>
+<tr><td>ATM Cash Replenishment</td><td>Schedule deliveries of cash to ATMs to minimize idle capital and transportation costs while preventing shortages.</td></tr>
+<tr><td>Workforce Shift Scheduling</td><td>Assign staff to shifts while respecting fairness, workload limits, legal rules, and organizational needs.</td></tr>
+<tr><td>Forestry &amp; Sustainable Harvesting</td><td>Plan harvesting and planting over decades to maximize long-term yield and carbon storage while ensuring sustainability.</td></tr>
+<tr><td>Package Delivery (Last Mile)</td><td>Assign packages to routes and drivers efficiently at massive scale while accounting for geography and driver familiarity.</td></tr>
+<tr><td>Food Truck Location</td><td>Select daily locations for a fleet of food trucks to maximize expected profit given spatial demand.</td></tr>
+<tr><td>Sports Scheduling / Team Assignment</td><td>Create balanced match schedules or fair teams while respecting skill levels and participant constraints.</td></tr>
+<tr><td>Grocery Store Pricing</td><td>Jointly set prices of hundreds of interrelated products to maximize revenue while accounting for substitution effects.</td></tr>
+<tr><td>Food Delivery Platforms (Instacart)</td><td>Match drivers, customers, and restaurants under uncertain demand and availability to deliver orders efficiently and reliably.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+        
+<div style="width: 15%; padding-right: 10px; border-radius: 4px;"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/tv_platypus.webp" alt="tv_platypus.webp" style="width: 100%;"></div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<hr>
+<p><em>The <strong>CP-SAT Primer</strong> is maintained by <a href="https://github.com/d-krupke">Dominik Krupke</a> at the <a href="https://www.ibr.cs.tu-bs.de/alg/index.html">Algorithms Division, TU Braunschweig</a>, and is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>. <a href="https://github.com/d-krupke/cpsat-primer/pulls">Contributions are welcome</a>.</em></p>
+<p><em>If you find the primer helpful, consider leaving a ⭐ on <a href="https://github.com/d-krupke/cpsat-primer">GitHub (750⭐)</a> or <a href="https://www.linkedin.com/in/dominik-krupke-9869b2241/">sharing your feedback/experience</a>. Your support helps improve and sustain this free resource.</em></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="installation.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="modelling.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="installation.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="modelling.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

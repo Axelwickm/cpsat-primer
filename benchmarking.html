@@ -1,0 +1,1683 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <meta name="robots" content="noindex, nofollow">
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Benchmarking your Model - The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-8ef3ddfa.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-7587a4b2.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/edit/main/chapters/./benchmarking.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- This file was generated by the `.scripts/build.py` script. Do not edit it manually. -->
+<!-- EDIT THIS PART VIA benchmarking.md -->
+<p><a name="08-benchmarking"></a></p>
+<h2 id="benchmarking-your-model"><a class="header" href="#benchmarking-your-model">Benchmarking your Model</a></h2>
+<!-- START_SKIP_FOR_README -->
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/logo_5.webp" alt="Cover Image Benchmarking"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/logo_5.webp" alt="Cover Image Benchmarking"></span></label></p>
+<!-- STOP_SKIP_FOR_README -->
+<p>This chapter explores methods for comparing the performance of different models
+applied to complex problems, where the basic model leaves room for improvement —
+either in runtime or in solution quality, especially when the model cannot
+always be solved to optimality. As a scientist writing a paper on a new model
+(or, more likely, a new algorithm that internally uses a model), this will be
+the default case as research on a problem that can already be solved well is
+hard to publish. Whether you aim merely to evaluate whether your new approach
+outperforms the current one or intend to prepare a formal scientific
+publication, you face the same challenges; in the latter case, however, the
+process becomes more extensive and formalized (but this may also be true for the
+first case depending on your manager).</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>In some cases, the primary performance bottleneck may not lie within CP-SAT
+itself but rather in the <strong>Python code used to generate the model</strong>.
+Identifying the most resource-intensive segments of your Python code is
+therefore essential. The profiler
+<a href="https://github.com/plasma-umass/scalene">Scalene</a> has proven to be
+particularly effective for pinpointing such issues. In many situations, simple
+logging statements (e.g.,
+<code>logging.info("Building circuit constraint on graph with %d nodes and %d edges", n, m)</code>)
+can also be sufficient to reveal fundamental performance problems. It is easy
+to underestimate the size or construction cost of auxiliary structures, which
+can have a significant impact on overall runtime.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>During the explorative phase, when you probe different ideas, you will likely
+select one to five instances that you can run quickly and compare. However, for
+most applications, this number is insufficient, and you risk overfitting your
+model to these instances — gaining performance improvements on them but
+sacrificing performance on others. You may even limit your model’s ability to
+solve certain instances.</p>
+<p>A classic example involves deactivating specific CP-SAT search strategies or
+preprocessing steps that have not yielded benefits on the selected instances. If
+your instance set is large enough, the risk is low; however, if you have only a
+few instances, you may remove the single strategy necessary to solve a
+particular class of problems. Modern solvers include features that impose a
+modest overhead on simple instances but enable solving otherwise intractable
+cases. This trade-off is worthwhile: <strong>do not sacrifice the ability to solve
+complex instances for a marginal performance gain on simple ones</strong>. Therefore,
+always benchmark your changes properly before deploying them to production, even
+if you do not plan to publish your results scientifically.</p>
+<p>Note that this chapter focuses solely on improving the performance of your model
+with respect to its specific formulation; it does not address the evaluation of
+the model’s accuracy or its business value. When tackling a real-world problem,
+where your model is merely an approximation
+<a href="https://en.wikipedia.org/wiki/All_models_are_wrong">of reality</a>, it is
+essential to also consider refining the approximation and monitoring the
+real-world performance of the resulting solutions. In some cases, simpler
+formulations not only yield better outcomes but are also easier to optimize for.</p>
+<h3 id="no-free-lunch-theorem-and-timeouts"><a class="header" href="#no-free-lunch-theorem-and-timeouts">No-Free-Lunch Theorem and Timeouts</a></h3>
+<p>The <strong>no‐free‐lunch theorem</strong> and timeouts complicate benchmarking more than you
+might have anticipated. The no‐free‐lunch theorem asserts that no single
+algorithm outperforms all others across every instance, which is especially true
+for NP‐hard problems. Consequently, improving performance on some instances
+often coincides with degradations on others. It is essential to assess whether
+the gains justify the losses.</p>
+<p>Another challenge arises when imposing a time limit to prevent individual
+instances from running indefinitely. Without such a limit, benchmark runs can
+become prohibitively long. However, including aborted runs in the dataset
+complicates performance evaluation, as it remains unclear whether a solver would
+have found a solution shortly after the timeout or was trapped in an infinite
+loop. Discarding all instances that timed out on a particular model restricts
+the evaluation to simpler instances, even though the more complex ones are often
+of greater interest. Conversely, discarding all models that timed out on any
+instance may leave no viable candidates, as any solver is likely to fail on at
+least one instance in a sufficiently large benchmark set. Whether the goal is to
+find a provably optimal solution, the best solution within a fixed time limit,
+or simply any feasible solution, it is essential to enable comparisons over data
+sets that include unknown outcomes.</p>
+<h3 id="example-nurse-rostering-problem-benchmark"><a class="header" href="#example-nurse-rostering-problem-benchmark">Example: Nurse Rostering Problem Benchmark</a></h3>
+<p>Let us examine the performance of CP-SAT, Gurobi, and Hexaly on a Nurse
+Rostering Problem to illustrate the additional challenge of selecting an
+appropriate time limit. Nurse rostering is a complex yet common problem in which
+nurses must be assigned to shifts while satisfying a variety of constraints.
+Since CP-SAT, Gurobi, and Hexaly differ significantly in their underlying
+algorithms, the comparison reveals pronounced performance differences. However,
+such patterns can also be observed when using the same solver across instances,
+albeit usually not as pronounced.</p>
+<p>The following two plots illustrate the value of the incumbent solution (i.e.,
+the best solution found so far) and the best proven lower bound during the
+search. These are challenging instances, and only Gurobi is able to find an
+optimal solution.</p>
+<p>Notably, the best-performing solver changes depending on the allotted
+computation time. For this problem, Hexaly excels at finding good initial
+solutions quickly but tends to stall thereafter. CP-SAT requires slightly more
+time to get started but demonstrates steady progress. In contrast, Gurobi begins
+slowly but eventually makes substantial improvements.</p>
+<p>So, which solver is best for this problem?</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/images/nrp_19.png?raw=true" alt="NRP Instance 19"><span class="img-wrapper"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/images/nrp_19.png?raw=true" alt="NRP Instance 19"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Performance comparison of CP-SAT, Gurobi, and Hexaly on instance 19 of the Nurse Rostering Problem Benchmark. Hexaly starts strong but is eventually overtaken by CP-SAT. Gurobi surpasses Hexaly near the end by a small margin. CP-SAT and Gurobi converge to nearly the same lower bound.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/images/nrp_20.png?raw=true" alt="NRP Instance 20"><span class="img-wrapper"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/images/nrp_20.png?raw=true" alt="NRP Instance 20"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Performance comparison of CP-SAT, Gurobi, and Hexaly on instance 20 of the Nurse Rostering Problem Benchmark. Hexaly again performs well early but is outperformed by CP-SAT. Gurobi maintains a poor incumbent value for most of the runtime but eventually makes a significant improvement and proves optimality. The optimal solution is visibly superior to CP-SAT’s best solution. CP-SAT is unable to prove a meaningful lower bound for this instance.</td></tr>
+</tbody>
+</table>
+</div>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>These two plots (and even this specific problem) are insufficient to draw
+definitive conclusions about the overall performance of the solvers.
+Nevertheless, it is remarkable that our beloved open-source solver, CP-SAT,
+performs so well against the commercial solvers Gurobi and Hexaly in this
+context.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>If provably optimal solutions are required, Gurobi may be the most suitable
+choice; however, the likelihood of achieving optimality is low for most
+instances. If your instances are expected to grow in size and require fast
+solutions, Hexaly might be preferable, as it appears highly effective at finding
+good solutions quickly. This observation is also supported by preliminary
+results on larger instances, for which neither CP-SAT nor Gurobi find any
+feasible solution. CP-SAT, by contrast, offers a strong compromise between the
+two: although it starts more slowly, it maintains consistent progress throughout
+the search.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>A commonly used metric for convergence is the
+<a href="https://www.sciencedirect.com/science/article/abs/pii/S0167637713001181"><strong>primal integral</strong></a>,
+which measures the area under the curve of the incumbent solution value over
+time. It provides a single scalar that summarizes how quickly a solver
+improves its best-known solution. CP-SAT reports a related metric: the
+integral of the logarithm of the optimality gap, which also accounts for the
+quality of the bound. These metrics offer an objective measure of solver
+progress over time, though they may not fully capture problem-specific or
+subjective priorities.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="defining-your-benchmarking-goals"><a class="header" href="#defining-your-benchmarking-goals">Defining Your Benchmarking Goals</a></h3>
+<p>The first step is to determine your specific requirements and how best to
+measure solver performance accordingly. It is not feasible to manually plot
+performance for every instance and assign scores based on subjective
+impressions; such an approach does not scale and lacks objectivity and
+reproducibility. Instead, you should define a concrete metric that accurately
+reflects your goals. One strategy is to carefully select benchmark instances
+that are still likely to be solved to optimality, with the expectation that
+performance trends will generalize to larger instances. Another strategy is to
+set a time limit for waiting for a solution, and then measure how well each
+solver performs under these constraints. While no evaluation method will be
+perfect, it is essential to remain aware of potential threats to the validity of
+your results. Let us go through some common scenarios.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/book_platypus.webp" alt="book_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Empirical studies on algorithms have historically faced some tension within
+the academic community, where theoretical results are often viewed as more
+prestigious or fundamental. The paper
+<em><a href="https://pubsonline.informs.org/doi/epdf/10.1287/opre.42.2.201">Needed: An Empirical Science of Algorithms</a></em>
+by John Hooker (1994) offers a valuable historical and philosophical
+perspective on this issue.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h2 id="common-benchmarking-scenarios-and-visualization-techniques"><a class="header" href="#common-benchmarking-scenarios-and-visualization-techniques">Common Benchmarking Scenarios and Visualization Techniques</a></h2>
+<p>Several common benchmarking scenarios arise in practice. To select an
+appropriate visualization or evaluation method, it is important to first
+identify which scenario applies to your case and to recognize which tools are
+better suited for other contexts. Avoid choosing the most visually appealing or
+complex plot by default; instead, select the one that best serves your
+analytical goals. Keep in mind that the primary purpose of a plot is to make
+tabular data more accessible and easier to interpret. It does not replace the
+underlying tables, nor does it provide definitive answers.</p>
+<ol>
+<li>
+<p><strong>Instances are always solved to optimality, and only runtime matters.</strong> This
+is the simplest benchmarking scenario. If every instance can be solved to
+optimality and your only concern is runtime, you can summarize performance
+using the mean (relative) runtime or visualize it using a basic box plot. The
+primary challenge here lies in choosing the appropriate type of mean (e.g.,
+arithmetic, geometric, harmonic) and selecting representative instances that
+reflect production-like conditions. For this case, the rest of the chapter
+may be skipped.</p>
+</li>
+<li>
+<p><strong>Optimal or feasible solutions are sought, but may not always be found
+within the time limit.</strong> When timeouts occur, runtimes for unsolved instances
+become unknown, making traditional means unreliable. In such cases, <strong>cactus
+plots</strong> are an effective way to visualize solver performance, even in the
+presence of incomplete data.</p>
+</li>
+<li>
+<p><strong>The goal is to find the best possible solution within a fixed time limit.</strong>
+Here, the focus is on <strong>solution quality under time constraints</strong>, rather
+than on whether optimality is reached. <strong>Performance plots</strong> are especially
+suitable for this purpose, as they reveal how closely each solver or model
+approaches the best-known solution across the benchmark set.</p>
+</li>
+<li>
+<p><strong>Scalability analysis: how performance evolves with instance size.</strong> If you
+are analyzing how well a model scales, i.e., how large an instance it can
+solve to optimality and how the optimality gap grows thereafter, <strong>split
+plots</strong> are a good choice. They show runtime for solved instances and
+optimality gap for those that exceed the time limit, allowing for a unified
+view of scalability.</p>
+</li>
+<li>
+<p><strong>Multi-metric performance comparison against a baseline.</strong> When you want a
+quick, intuitive overview of how your model performs across several metrics,
+such as runtime, objective value, and lower bound, <strong>scatter plots with
+performance zones</strong> are ideal. They provide a clear comparative
+visualization, making it easy to spot outliers and trade-offs across
+dimensions.</p>
+</li>
+</ol>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Use the
+<a href="https://raw.githubusercontent.com/SIGPLAN/empirical-evaluation/master/checklist/checklist.pdf">SIGPLAN Empirical Evaluation Checklist</a>
+if your evaluation has to satisfy academic standards.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="quickly-comparing-to-a-baseline-using-scatter-plots"><a class="header" href="#quickly-comparing-to-a-baseline-using-scatter-plots">Quickly Comparing to a Baseline Using Scatter Plots</a></h3>
+<p>Scatter plots with performance zones are, in my experience, highly effective for
+quickly comparing the performance of a prototype against a baseline across
+multiple metrics. While these plots do not provide a formal quantitative
+evaluation, they offer a clear visual overview of how performance has shifted.
+Their key advantages are their intuitive readability and their ability to
+accommodate <code>NaN</code> values. They are particularly useful for identifying outliers,
+though they can be less effective when too many points overlap or when data
+ranges vary significantly (sometimes, a log scale can help here).</p>
+<p>Consider the following example table, which compares a basic optimization model
+with a prototype model in terms of runtime, objective value, and lower bound.
+The runtime is capped at 90 seconds, and if no optimal solution is found within
+this limit, the objective value is set to <code>NaN</code>. A run only terminates before
+the time limit if an optimal solution is found.</p>
+<details><summary>Example Data</summary>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">instance_name</th><th style="text-align: left">strategy</th><th style="text-align: right">runtime</th><th style="text-align: right">objective</th><th style="text-align: right">lower_bound</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">att48</td><td style="text-align: left">Prototype</td><td style="text-align: right">89.8327</td><td style="text-align: right">33522</td><td style="text-align: right">33522</td></tr>
+<tr><td style="text-align: left">att48</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.1308</td><td style="text-align: right">33522</td><td style="text-align: right">33369</td></tr>
+<tr><td style="text-align: left">eil101</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.0948</td><td style="text-align: right">629</td><td style="text-align: right">629</td></tr>
+<tr><td style="text-align: left">eil101</td><td style="text-align: left">Baseline</td><td style="text-align: right">43.8567</td><td style="text-align: right">629</td><td style="text-align: right">629</td></tr>
+<tr><td style="text-align: left">eil51</td><td style="text-align: left">Prototype</td><td style="text-align: right">84.8225</td><td style="text-align: right">426</td><td style="text-align: right">426</td></tr>
+<tr><td style="text-align: left">eil51</td><td style="text-align: left">Baseline</td><td style="text-align: right">3.05334</td><td style="text-align: right">426</td><td style="text-align: right">426</td></tr>
+<tr><td style="text-align: left">eil76</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.2696</td><td style="text-align: right">538</td><td style="text-align: right">538</td></tr>
+<tr><td style="text-align: left">eil76</td><td style="text-align: left">Baseline</td><td style="text-align: right">4.09839</td><td style="text-align: right">538</td><td style="text-align: right">538</td></tr>
+<tr><td style="text-align: left">gil262</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.3314</td><td style="text-align: right">13817</td><td style="text-align: right">2368</td></tr>
+<tr><td style="text-align: left">gil262</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.8782</td><td style="text-align: right">3141</td><td style="text-align: right">2240</td></tr>
+<tr><td style="text-align: left">kroA100</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.5127</td><td style="text-align: right">21282</td><td style="text-align: right">21282</td></tr>
+<tr><td style="text-align: left">kroA100</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.0241</td><td style="text-align: right">22037</td><td style="text-align: right">20269</td></tr>
+<tr><td style="text-align: left">kroA150</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.531</td><td style="text-align: right">27249</td><td style="text-align: right">26420</td></tr>
+<tr><td style="text-align: left">kroA150</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.3025</td><td style="text-align: right">27777</td><td style="text-align: right">24958</td></tr>
+<tr><td style="text-align: left">kroA200</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.0019</td><td style="text-align: right">176678</td><td style="text-align: right">29205</td></tr>
+<tr><td style="text-align: left">kroA200</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.7658</td><td style="text-align: right">32749</td><td style="text-align: right">27467</td></tr>
+<tr><td style="text-align: left">kroB100</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.1334</td><td style="text-align: right">22141</td><td style="text-align: right">22141</td></tr>
+<tr><td style="text-align: left">kroB100</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.5845</td><td style="text-align: right">22729</td><td style="text-align: right">21520</td></tr>
+<tr><td style="text-align: left">kroB150</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.7107</td><td style="text-align: right">128751</td><td style="text-align: right">26016</td></tr>
+<tr><td style="text-align: left">kroB150</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.9659</td><td style="text-align: right">26891</td><td style="text-align: right">25142</td></tr>
+<tr><td style="text-align: left">kroB200</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.7931</td><td style="text-align: right">183078</td><td style="text-align: right">29334</td></tr>
+<tr><td style="text-align: left">kroB200</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.3594</td><td style="text-align: right">34481</td><td style="text-align: right">27708</td></tr>
+<tr><td style="text-align: left">kroC100</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.5131</td><td style="text-align: right">20749</td><td style="text-align: right">20749</td></tr>
+<tr><td style="text-align: left">kroC100</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.3035</td><td style="text-align: right">21118</td><td style="text-align: right">20125</td></tr>
+<tr><td style="text-align: left">kroD100</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.0728</td><td style="text-align: right">21294</td><td style="text-align: right">21294</td></tr>
+<tr><td style="text-align: left">kroD100</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.2563</td><td style="text-align: right">21294</td><td style="text-align: right">20267</td></tr>
+<tr><td style="text-align: left">kroE100</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.4515</td><td style="text-align: right">22068</td><td style="text-align: right">22053</td></tr>
+<tr><td style="text-align: left">kroE100</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.6112</td><td style="text-align: right">22341</td><td style="text-align: right">21626</td></tr>
+<tr><td style="text-align: left">lin105</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.4714</td><td style="text-align: right">14379</td><td style="text-align: right">14379</td></tr>
+<tr><td style="text-align: left">lin105</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.6532</td><td style="text-align: right">14379</td><td style="text-align: right">13955</td></tr>
+<tr><td style="text-align: left">lin318</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.8489</td><td style="text-align: right">282458</td><td style="text-align: right">41384</td></tr>
+<tr><td style="text-align: left">lin318</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.5955</td><td style="text-align: right">103190</td><td style="text-align: right">39016</td></tr>
+<tr><td style="text-align: left">linhp318</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.9566</td><td style="text-align: right">nan</td><td style="text-align: right">41412</td></tr>
+<tr><td style="text-align: left">linhp318</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.7038</td><td style="text-align: right">84918</td><td style="text-align: right">39016</td></tr>
+<tr><td style="text-align: left">pr107</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.3708</td><td style="text-align: right">44303</td><td style="text-align: right">44303</td></tr>
+<tr><td style="text-align: left">pr107</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.4465</td><td style="text-align: right">45114</td><td style="text-align: right">27784</td></tr>
+<tr><td style="text-align: left">pr124</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.1689</td><td style="text-align: right">59167</td><td style="text-align: right">58879</td></tr>
+<tr><td style="text-align: left">pr124</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.8673</td><td style="text-align: right">60760</td><td style="text-align: right">52392</td></tr>
+<tr><td style="text-align: left">pr136</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.0296</td><td style="text-align: right">96781</td><td style="text-align: right">96772</td></tr>
+<tr><td style="text-align: left">pr136</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.2636</td><td style="text-align: right">98850</td><td style="text-align: right">89369</td></tr>
+<tr><td style="text-align: left">pr144</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.3141</td><td style="text-align: right">58537</td><td style="text-align: right">58492</td></tr>
+<tr><td style="text-align: left">pr144</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.6465</td><td style="text-align: right">59167</td><td style="text-align: right">33809</td></tr>
+<tr><td style="text-align: left">pr152</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.4742</td><td style="text-align: right">73682</td><td style="text-align: right">73682</td></tr>
+<tr><td style="text-align: left">pr152</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.8629</td><td style="text-align: right">79325</td><td style="text-align: right">46604</td></tr>
+<tr><td style="text-align: left">pr226</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.1845</td><td style="text-align: right">1.19724e+06</td><td style="text-align: right">74474</td></tr>
+<tr><td style="text-align: left">pr226</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.6676</td><td style="text-align: right">103271</td><td style="text-align: right">55998</td></tr>
+<tr><td style="text-align: left">pr264</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.4012</td><td style="text-align: right">736226</td><td style="text-align: right">41020</td></tr>
+<tr><td style="text-align: left">pr264</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.9642</td><td style="text-align: right">68802</td><td style="text-align: right">37175</td></tr>
+<tr><td style="text-align: left">pr299</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.3325</td><td style="text-align: right">nan</td><td style="text-align: right">47375</td></tr>
+<tr><td style="text-align: left">pr299</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.19</td><td style="text-align: right">120489</td><td style="text-align: right">45594</td></tr>
+<tr><td style="text-align: left">pr439</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.5761</td><td style="text-align: right">nan</td><td style="text-align: right">95411</td></tr>
+<tr><td style="text-align: left">pr439</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.459</td><td style="text-align: right">834126</td><td style="text-align: right">93868</td></tr>
+<tr><td style="text-align: left">pr76</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.2718</td><td style="text-align: right">108159</td><td style="text-align: right">107727</td></tr>
+<tr><td style="text-align: left">pr76</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.2951</td><td style="text-align: right">110331</td><td style="text-align: right">105340</td></tr>
+<tr><td style="text-align: left">st70</td><td style="text-align: left">Prototype</td><td style="text-align: right">90.2824</td><td style="text-align: right">675</td><td style="text-align: right">675</td></tr>
+<tr><td style="text-align: left">st70</td><td style="text-align: left">Baseline</td><td style="text-align: right">90.1484</td><td style="text-align: right">675</td><td style="text-align: right">663</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<p>From the table, we can already spot some fundamental issues. For example, the
+prototype fails on three instances, and several instances yield significantly
+worse results than the baseline. However, when we turn to the scatter plots with
+performance zones, such anomalies become immediately apparent.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/scatter_tsp.png" alt="Scatter Plot with Performance Zones"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/scatter_tsp.png" alt="Scatter Plot with Performance Zones"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Scatter plot comparing the performance of a prototype model against a baseline model across three metrics: runtime, objective value, and lower bound. The x-axis represents the baseline model’s performance; the y-axis shows the prototype model’s performance. Color-coded zones indicate relative performance levels, making it easier to identify where the prototype outperforms or underperforms the baseline.</td></tr>
+</tbody>
+</table>
+</div>
+<p>For runtime, both models typically hit the time limit, so there is limited
+variation to observe. However, the baseline model solves a few instances
+significantly faster, whereas the prototype consistently uses the full time
+limit. For the objective value, both models produce similar results on most
+instances. Yet, particularly on the larger instances, the prototype yields
+either very poor or no solutions at all.</p>
+<p>Interestingly, the lower bounds produced by the prototype are much better for
+some instances. This improvement was not obvious from a cursory review of the
+table but becomes immediately noticeable in the plots.</p>
+<p>Scatter plots are also highly effective when working with multiple performance
+metrics, particularly when you want to ensure that gains in one metric do not
+come at the expense of unacceptable losses in another. In practice, it is often
+difficult to precisely quantify the relative importance of each metric from the
+outset. The intuitive nature of these plots offers a valuable overview, serving
+as a visual aid before you commit to a specific performance metric. The example
+below illustrates a hypothetical scenario involving a vehicle routing problem.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/scatter_performance_zones.png" alt="Scatter Plot for Multi-Objectives"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/scatter_performance_zones.png" alt="Scatter Plot for Multi-Objectives"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Scatter plots illustrating performance trade-offs across multiple metrics in a hypothetical vehicle routing problem. These plots help assess whether improvements in one metric come at the cost of significant regressions in another. Their intuitive layout makes them especially useful when metric priorities are not yet clearly defined, offering a quick overview of relative performance and highlighting outliers across different algorithm versions.</td></tr>
+</tbody>
+</table>
+</div>
+<details>
+<summary>Here is the code I used to generate the plots. You can freely copy and use it.</summary>
+<pre><code class="language-python">"""
+This module contains functions to plot a scatter comparison of baseline and new values with performance areas highlighted.
+
+You can freely use and distribute this code under the MIT license.
+
+Changelog:
+    2024-08-27: First version
+    2024-08-29: Added lines to the diagonal to help with reading the plot
+    2025-06-07: Basic improvements and fixing issue with index comparison.
+
+(c) 2025 Dominik Krupke, https://github.com/d-krupke/cpsat-primer
+"""
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+
+def plot_performance_scatter(
+    ax,
+    baseline: pd.Series,
+    new_values: pd.Series,
+    lower_is_better: bool = True,
+    title: str = "",
+    **kwargs,
+):
+    """
+    Plot a scatter comparison of baseline and new values with performance areas highlighted.
+
+    Parameters:
+        ax (matplotlib.axes.Axes): The axes on which to plot.
+        baseline (pd.Series): Series of baseline values.
+        new_values (pd.Series): Series of new values.
+        lower_is_better (bool): If True, lower values indicate better performance.
+        title (str): Title of the plot.
+        **kwargs: Additional keyword arguments for customization (e.g., 'color', 'marker').
+    """
+    if not isinstance(baseline, pd.Series) or not isinstance(new_values, pd.Series):
+        raise ValueError("Both baseline and new_values should be pandas Series.")
+    if baseline.size != new_values.size:
+        raise ValueError("Both Series should have the same length.")
+
+    scatter_kwargs = {
+        "color": kwargs.get("color", "blue"),
+        "marker": kwargs.get("marker", "x"),
+        "label": kwargs.get("label", "Data Points"),
+    }
+
+    line_kwargs = {
+        "color": kwargs.get("line_color", "k"),
+        "linestyle": kwargs.get("line_style", "--"),
+        "label": kwargs.get("line_label", "No Change"),
+    }
+
+    fill_improve_kwargs = {
+        "color": kwargs.get("improve_color", "green"),
+        "alpha": kwargs.get("improve_alpha", 0.3),
+        "label": kwargs.get("improve_label", "Improved Performance"),
+    }
+
+    fill_decline_kwargs = {
+        "color": kwargs.get("decline_color", "red"),
+        "alpha": kwargs.get("decline_alpha", 0.3),
+        "label": kwargs.get("decline_label", "Declined Performance"),
+    }
+
+    # Replace inf values with NaN
+    baseline = baseline.replace([np.inf, -np.inf], np.nan)
+    new_values = new_values.replace([np.inf, -np.inf], np.nan)
+
+    max_val = max(baseline.max(skipna=True), new_values.max(skipna=True)) * 1.05
+    min_val = min(baseline.min(skipna=True), new_values.min(skipna=True)) * 0.95
+
+    # get indices of NA values
+    na_indices = baseline.isna() | new_values.isna()
+
+    if lower_is_better:
+        # replace NA values with max_val
+        baseline = baseline.fillna(max_val)
+        new_values = new_values.fillna(max_val)
+    else:
+        # replace NA values with min_val
+        baseline = baseline.fillna(min_val)
+        new_values = new_values.fillna(min_val)
+
+    # plot the na_indices with a different marker
+    if na_indices.any():
+        ax.scatter(
+            baseline[na_indices],
+            new_values[na_indices],
+            marker="s",
+            color=scatter_kwargs["color"],
+            label="N/A Values",
+            zorder=2,
+        )
+
+    # add the rest of the data points
+    ax.scatter(
+        baseline[~na_indices], new_values[~na_indices], **scatter_kwargs, zorder=2
+    )
+
+    ax.plot([min_val, max_val], [min_val, max_val], zorder=1, **line_kwargs)
+
+    x = np.linspace(min_val, max_val, 500)
+    if lower_is_better:
+        ax.fill_between(x, min_val, x, zorder=0, **fill_improve_kwargs)
+        ax.fill_between(x, x, max_val, zorder=0, **fill_decline_kwargs)
+    else:
+        ax.fill_between(x, x, max_val, zorder=0, **fill_improve_kwargs)
+        ax.fill_between(x, min_val, x, zorder=0, **fill_decline_kwargs)
+
+    # draw thin lines to the diagonal to help with reading the plot.
+    # A problem without lines is that one tends to use the distance
+    # to the diagonal as a measure of performance, which is not correct.
+    # Instead, it is `y-x` that should be used.
+    for old_val, new_val in zip(baseline, new_values):
+        if pd.isna(old_val) and pd.isna(new_val):
+            continue
+        if pd.isna(old_val):
+            old_val = min_val if lower_is_better else max_val
+        if pd.isna(new_val):
+            new_val = min_val if lower_is_better else max_val
+        if lower_is_better and new_val &lt; old_val:
+            ax.plot(
+                [old_val, old_val],
+                [old_val, new_val],
+                color="green",
+                linewidth=1.0,
+                zorder=1,
+            )
+        elif not lower_is_better and new_val &gt; old_val:
+            ax.plot(
+                [old_val, old_val],
+                [old_val, new_val],
+                color="green",
+                linewidth=1.0,
+                zorder=1,
+            )
+        elif lower_is_better and new_val &gt; old_val:
+            ax.plot(
+                [old_val, old_val],
+                [old_val, new_val],
+                color="red",
+                linewidth=1.0,
+                zorder=1,
+            )
+        elif not lower_is_better and new_val &lt; old_val:
+            ax.plot(
+                [old_val, old_val],
+                [old_val, new_val],
+                color="red",
+                linewidth=1.0,
+                zorder=1,
+            )
+
+    ax.set_xlim(min_val, max_val)
+    ax.set_ylim(min_val, max_val)
+    ax.set_xlabel(kwargs.get("xlabel", "Baseline"))
+    ax.set_ylabel(kwargs.get("ylabel", "New Values"))
+    if title:
+        ax.set_title(title)
+    ax.legend()
+
+
+def plot_comparison_grid(
+    baseline_data: pd.DataFrame,
+    new_data: pd.DataFrame,
+    metrics: list[tuple[str, str]],
+    n_cols: int = 4,
+    figsize: tuple[int, int] | None = None,
+    suptitle: str = "",
+    subplot_kwargs: dict | None = None,
+    **kwargs,
+):
+    """
+    Plot a grid of performance comparisons for multiple metrics.
+
+    Parameters:
+        baseline_data (pd.DataFrame): DataFrame containing the baseline data.
+        new_data (pd.DataFrame): DataFrame containing the new data.
+        metrics (list of tuple of str): List of tuples containing column names and comparison direction ('min' or 'max').
+        n_cols (int): Number of columns in the grid.
+        figsize (tuple of int): Figure size (width, height).
+        suptitle (str): Title for the entire figure.
+        **kwargs: Additional keyword arguments to pass to individual plot functions.
+
+    Returns:
+        fig (matplotlib.figure.Figure): The figure object containing the plots.
+        axes (np.ndarray): Array of axes objects corresponding to the subplots.
+    """
+    n_metrics = len(metrics)
+    n_cols = min(n_cols, n_metrics)
+    n_rows = (n_metrics + n_cols - 1) // n_cols  # Ceiling division
+
+    # Validate columns and directions
+    for column, direction in metrics:
+        if direction not in {"min", "max"}:
+            raise ValueError("The direction should be either 'min' or 'max'.")
+        if column not in baseline_data.columns or column not in new_data.columns:
+            raise ValueError(f"Column '{column}' not found in the data.")
+
+    # Validate index alignment
+    if set(baseline_data.index) != set(new_data.index):
+        raise ValueError("Indices of the DataFrames do not match (different values).")
+
+
+    if figsize is None:
+        figsize = (5 * n_cols, 5 * n_rows)
+
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=figsize, squeeze=False)
+    axes = axes.flatten()
+
+    for ax, (column_name, direction) in zip(axes, metrics):
+        # Merge kwargs and subplot_kwargs[column_name] (if present) into a new dict
+        merged_kwargs = dict(kwargs)
+        if subplot_kwargs and column_name in subplot_kwargs:
+            merged_kwargs.update(subplot_kwargs[column_name])
+        plot_performance_scatter(
+            ax,
+            baseline_data[column_name],
+            new_data.loc[baseline_data.index, column_name],
+            lower_is_better=(direction == "min"),
+            title=column_name,
+            **merged_kwargs,
+        )
+
+    # Turn off any unused subplots
+    for ax in axes[n_metrics:]:
+        ax.axis("off")
+
+    if suptitle:
+        fig.suptitle(suptitle, fontsize=16)
+
+    plt.tight_layout(rect=[0, 0, 1, 0.96])
+
+    return fig, axes
+</code></pre>
+</details>
+<h3 id="success-based-benchmarking-cactus-plots-and-par-metrics"><a class="header" href="#success-based-benchmarking-cactus-plots-and-par-metrics">Success-Based Benchmarking: Cactus Plots and PAR Metrics</a></h3>
+<p>The SAT community frequently uses cactus plots (also known as survival plots) to
+effectively compare the time to success of different solvers on a benchmark set,
+even when timeouts occur. If you are dealing with a pure constraint satisfaction
+problem, this approach is directly applicable. However, it can also be extended
+to other binary success indicators — such as proving optimality, even under
+optimality tolerances.</p>
+<p>Additionally, the <strong>PAR10</strong> metric is commonly used to summarize solver
+performance on a benchmark set. It is defined as the average time a solver takes
+to solve an instance, where unsolved instances (within the time limit) are
+penalized by assigning them a runtime equal to 10 times the cutoff. Variants
+like <strong>PAR2</strong>, which use a penalty factor of 2 instead of 10, are also
+encountered. While a factor of 10 is conventional, it remains an arbitrary
+choice. Ultimately, you must decide how to handle unknowns (instances not solved
+within the time limit) since you only know that their actual runtime exceeds the
+cutoff. If an explicit performance metric is required to declare a winner,
+PAR-style metrics are widely accepted but come with notable limitations.</p>
+<p>To gain a more nuanced view of solver performance, <strong>cactus plots</strong> are often
+employed. In these plots, each solver is represented by a line where each point
+\( (x, y) \) indicates that \( y \) benchmark instances were solved within \( x \) seconds
+(there exists also the reversed version).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/evaluations/tsp/2023-11-18_random_euclidean/PUBLIC_DATA/cactus_plot.png?raw=true" alt="Cactus Plot 1"><span class="img-wrapper"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/evaluations/tsp/2023-11-18_random_euclidean/PUBLIC_DATA/cactus_plot.png?raw=true" alt="Cactus Plot 1"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Each point \( (x, y) \) shows that \( y \) instances were solved within \( x \) seconds.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The mean PAR10 scores for the four strategies in the example above are as
+follows:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">Strategy</th><th style="text-align: right">PAR10</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left">AddCircuit</td><td style="text-align: right">512.133506</td></tr>
+<tr><td style="text-align: left">Dantzig (Gurobi)</td><td style="text-align: right">66.452202</td></tr>
+<tr><td style="text-align: left">Iterative Dantzig</td><td style="text-align: right">752.412118</td></tr>
+<tr><td style="text-align: left">Miller-Tucker-Zemlin</td><td style="text-align: right">1150.014846</td></tr>
+</tbody>
+</table>
+</div>
+<p>In case you are wondering, this is some data on solving the Traveling Salesman
+Problem (TSP) with different strategies. Gurobi dominates, but it is well-known
+that Gurobi is excellent at solving TSP.</p>
+<p>If the number of solvers or models under comparison is not too large, you can
+also use a variation of the cactus plot to show solver performance under
+different <strong>optimality tolerances</strong>. This allows you to examine how much
+performance improves when the tolerance is relaxed. However, if your primary
+interest lies in <strong>solution quality</strong>, performance plots are likely to be more
+appropriate.</p>
+<p>In the following example, different optimality tolerances reveal a visible
+performance improvement for the strategies <code>AddCircuit</code> and
+<code>Miller-Tucker-Zemlin</code>. For the other two strategies, the impact of tolerance
+changes is minimal. This variation of the cactus plot can also be applied to
+compare solver performance across different benchmark sets, especially if you
+suspect significant variation across instance categories.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/evaluations/tsp/2023-11-18_random_euclidean/PUBLIC_DATA/cactus_plot_opt_tol.png?raw=true" alt="Cactus Plot with Optimality Tolerances"><span class="img-wrapper"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/evaluations/tsp/2023-11-18_random_euclidean/PUBLIC_DATA/cactus_plot_opt_tol.png?raw=true" alt="Cactus Plot with Optimality Tolerances"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Each line style represents an optimality tolerance. The plot shows how many instances (\( y \)) can be solved within a given time limit (\( x \)) for each tolerance.</td></tr>
+</tbody>
+</table>
+</div>
+<p>It is also common practice to include a <strong>virtual best</strong> line in the cactus
+plot. This line indicates, for each instance, the best time achieved by any
+solver. Although it does not represent an actual solver, it serves as a valuable
+reference to evaluate the potential for solver complementarity. If one solver
+clearly dominates, the virtual best line will coincide with its curve. However,
+if the lines diverge, it suggests that no single solver is universally
+superior—a case of the “no free lunch” principle. Even if one solver performs
+best on 90% of instances, the remaining 10% may be better handled by
+alternatives. The greater the gap between the best actual solver and the virtual
+best, the stronger the case for a portfolio approach.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/book_platypus.webp" alt="book_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>A more detailed discussion on this type of plot can be found in the referenced
+academic paper:
+<a href="http://www.sc-square.org/CSA/workshop2-papers/RP3-FinalVersion.pdf">Benchmarking Solvers, SAT-style by Brain, Davenport, and Griggio</a></p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="performance-plots-for-solution-quality-within-a-time-limit"><a class="header" href="#performance-plots-for-solution-quality-within-a-time-limit">Performance Plots for Solution Quality within a Time Limit</a></h3>
+<p>When dealing with instances that typically cannot be solved to optimality,
+<strong>performance plots</strong> are often more appropriate than cactus plots. These plots
+illustrate the relative performance of different models or solvers on a set of
+instances, usually under a fixed time limit. At the leftmost point of the plot
+(where \( x = 1 \)), each solver’s line indicates the proportion of instances for
+which it achieved the best-known solution (not necessarily exclusively). Then
+its \( (x,y) \) coordinates indicate the proportion \( y \) of instances for which the
+solver achieved a solution that is at most \( x \) times worse than the best known
+solution. For example, if a solver has a point at \( (1.05, 0.8) \), it means that
+it found a solution within 5% of the best-known solution for 80% of the
+instances. Often, a logarithmic scale is used for the x-axis, especially when
+the performance ratios vary widely. However, down below we use a linear scale
+because the values are close to 1.</p>
+<p>In the example below, based on the <strong>Capacitated Vehicle Routing Problem
+(CVRP)</strong>, the performance plots compare three different models across a
+benchmark set. These plots offer a clear visual summary of how closely each
+model approaches the best solution.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/images/performance_plot_objective.png?raw=true" alt="Performance Plot Objective"><span class="img-wrapper"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/images/performance_plot_objective.png?raw=true" alt="Performance Plot Objective"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Performance plot comparing the objective values of different CVRP models on a benchmark set. The Miller–Tucker–Zemlin model performs best on most instances and remains close to the best on the rest. The other two models find the best solution in only about 10% of instances but solve roughly 70% within 2% of the best known solution, with <code>multiple_circuit</code> showing a slight advantage.</td></tr>
+</tbody>
+</table>
+</div>
+<p>This can of course also be done for the lower bounds produced by each model.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/images/performance_plot_bound.png?raw=true" alt="Performance Plot Lower Bound"><span class="img-wrapper"><img src="https://github.com/d-krupke/cpsat-primer/blob/main/images/performance_plot_bound.png?raw=true" alt="Performance Plot Lower Bound"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Performance plot comparing the lower bounds produced by each CVRP model. The <code>add_circuit</code> model consistently achieves the best bounds, while the other two models yield bounds that are up to 20% worse in the best case and up to 100% worse (i.e., half the quality) on some instances.</td></tr>
+</tbody>
+</table>
+</div>
+<details>
+<summary>Here is the code I used to generate the plots. You can freely copy and use it.</summary>
+<pre><code class="language-python"># MIT License
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.axes import Axes
+
+
+def plot_performance_profile(
+    data: pd.DataFrame,
+    instance_column: str,
+    strategy_column: str,
+    metric_column: str,
+    direction: str,
+    comparison: str = "relative",
+    title: str | None = None,
+    highlight_best: bool = False,
+    ax: Axes | None = None,
+    scale: str | None = None,
+    log_base: int = 2,
+    figsize: tuple = (9, 6),
+) -&gt; Axes:
+    """
+    Plot a performance profile, either on a relative-ratio basis or absolute-difference basis:
+      - For comparison="relative":
+          x-axis: performance ratio τ (log scale if τ_max &gt; 10)
+          τ = (value / best) if direction="min", or τ = (best / value) if direction="max".
+      - For comparison="absolute":
+          x-axis: absolute difference Δ = (value - best) if direction="min",
+                                      or Δ = (best - value) if direction="max".
+      - y-axis: proportion of problems with τ (or Δ) ≤ x for each solver.
+      - If highlight_best=True, detect and bold the dominating solver curve (AUC in appropriate space).
+      - Ensures a reasonable number of ticks on the x-axis.
+
+    Args:
+        data: DataFrame with columns [instance, strategy, metric].
+        instance_column: column name identifying each problem instance.
+        strategy_column: column name identifying each solver/strategy.
+        metric_column: column name of the performance metric (e.g. runtime or cost).
+        direction: "min" if lower metric → better, "max" if higher → better.
+        comparison: "relative" or "absolute".
+        title: Optional plot title.
+        highlight_best: If True, find the solver with largest AUC and draw it in bold.
+        ax: An existing matplotlib Axes to draw into. If None, a new Figure+Axes will be created using figsize.
+        scale: x-axis scale override ("linear" or "log"); if None, chosen automatically.
+        log_base: base for log scale if used (default 2).
+        figsize: Tuple (width, height). Only used if ax is None.
+
+    Returns:
+        The matplotlib Axes containing the performance profile.
+    """
+    if direction not in ("min", "max"):
+        raise ValueError("`direction` must be 'min' or 'max'.")
+    if comparison not in ("relative", "absolute"):
+        raise ValueError("`comparison` must be 'relative' or 'absolute'.")
+
+    # 1) Compute best value per instance
+    best_val = data.groupby(instance_column)[metric_column].agg(direction)
+
+    # 2) Pivot to get per-instance × per-strategy medians
+    pivot = (
+        data.groupby([instance_column, strategy_column])[metric_column]
+        .median()
+        .unstack(fill_value=np.nan)
+    )
+
+    # 3) Build comparison matrix C[p, s]
+    comp = pd.DataFrame(index=pivot.index, columns=pivot.columns, dtype=float)
+
+    if comparison == "relative":
+        for strat in pivot.columns:
+            if direction == "min":
+                comp[strat] = pivot[strat] / best_val
+            else:  # direction == "max"
+                comp[strat] = best_val / pivot[strat]
+        comp = comp.replace([np.inf, -np.inf, 0.0], np.nan)
+
+    else:  # comparison == "absolute"
+        for strat in pivot.columns:
+            if direction == "min":
+                comp[strat] = pivot[strat] - best_val
+            else:  # direction == "max"
+                comp[strat] = best_val - pivot[strat]
+        comp = comp.replace([np.inf, -np.inf], np.nan)
+
+    # 4) Collect all distinct x-values (τ or Δ), including baseline
+    all_vals = comp.values.flatten()
+    finite_vals = all_vals[np.isfinite(all_vals)]
+    baseline = 1.0 if comparison == "relative" else 0.0
+    all_x = np.unique(np.sort(finite_vals))
+    all_x = np.concatenate(([baseline], all_x))
+    all_x = np.unique(np.sort(all_x))
+
+    # 5) Build performance-profile DataFrame ρ(x)
+    n_instances = comp.shape[0]
+    profile = pd.DataFrame(index=all_x, columns=comp.columns, dtype=float)
+
+    for x in all_x:
+        leq = (comp &lt;= x).sum(axis=0)
+        profile.loc[x] = leq / n_instances
+
+    # 6) Identify dominating solver if requested (max AUC)
+    best_solver = None
+    if highlight_best:
+        if comparison == "relative":
+            # integrate ρ(τ) w.r.t. log(τ)
+            log_x = np.log(all_x)
+            areas = {}
+            for strat in profile.columns:
+                y = profile[strat].astype(float).values
+                areas[strat] = np.trapz(y, x=log_x)
+            best_solver = max(areas, key=areas.get)
+        else:
+            # integrate ρ(Δ) w.r.t. Δ
+            areas = {}
+            for strat in profile.columns:
+                y = profile[strat].astype(float).values
+                areas[strat] = np.trapz(y, x=all_x)
+            best_solver = max(areas, key=areas.get)
+
+    # 7) Create or use existing Axes
+    if ax is None:
+        fig, ax = plt.subplots(figsize=figsize)
+    else:
+        fig = ax.figure
+
+    # 8) Determine scale if not overridden
+    if scale is None:
+        if comparison == "relative" and all_x[-1] &gt; 10:
+            use_log = True
+        else:
+            use_log = False
+    else:
+        use_log = scale == "log"
+
+    # 9) Plot each solver’s curve
+    for strat in profile.columns:
+        y = profile[strat].astype(float)
+        if highlight_best and strat == best_solver:
+            ax.step(all_x, y, where="post", label=strat, linewidth=3.0, alpha=1.0)
+        else:
+            ax.step(
+                all_x,
+                y,
+                where="post",
+                label=strat,
+                linewidth=1.5,
+                alpha=0.6 if highlight_best else 1.0,
+            )
+
+    # 10) Axis scaling and limits
+    if comparison == "relative":
+        if use_log:
+            ax.set_xscale("log", base=log_base)
+            ax.set_xlim(all_x[1], all_x[-1] * 1.1)
+        else:
+            ax.set_xscale("linear")
+            ax.set_xlim(1.0, all_x[-1] * 1.1)
+        xlabel = (
+            f"Within this factor of the best (log{log_base} scale)"
+            if use_log
+            else "Within this factor of the best (linear scale)"
+        )
+    else:  # absolute
+        ax.set_xscale("linear")
+        ax.set_xlim(0.0, all_x[-1] * 1.1)
+        xlabel = "Absolute difference from the best"
+
+    ax.set_ylim(0.0, 1.02)
+    ax.set_xlabel(xlabel, fontsize=12)
+    ax.set_ylabel("Proportion of problems", fontsize=12)
+
+    if title:
+        ax.set_title(title, fontsize=14, pad=14)
+    else:
+        ax.set_title("Performance Profile", fontsize=14, pad=14)
+
+    ax.axvline(x=baseline, color="gray", linestyle="--", alpha=0.7)
+    ax.grid(True, which="both", linestyle=":", linewidth=0.5)
+
+    # 11) Legend inside lower right
+    ax.legend(loc="lower right", frameon=False)
+
+    fig.tight_layout()
+    return ax
+</code></pre>
+</details>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/book_platypus.webp" alt="book_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Tangi Migot has written an excellent article on
+<a href="https://tmigot.github.io/posts/2024/06/teaching/">Performance Plots</a>. Also
+take a look on the original paper
+<a href="https://link.springer.com/article/10.1007/s101070100263">Benchmarking optimization software with performance profiles (Dolan &amp; Moré 2002)</a></p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="analyzing-the-scalability-of-a-single-model"><a class="header" href="#analyzing-the-scalability-of-a-single-model">Analyzing the Scalability of a Single Model</a></h3>
+<p>When working with a single model and aiming to analyze its <strong>scalability</strong>, a
+<strong>split plot</strong> can serve as an effective visualization. This type of plot shows
+the model’s runtime across instances of varying size, under a fixed time limit.
+If an instance is solved within the time limit, its actual runtime is shown. If
+not, the point is plotted above the time limit on a <strong>transformed y-axis</strong> that
+now displays the <strong>optimality gap</strong> instead of runtime.</p>
+<p>An example of such a plot is shown below. Since aggregating this data into a
+line plot can be challenging, the visualization may become cluttered if too many
+instances are included or if multiple models are compared simultaneously.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/split_plot.png" alt="Split Plot"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/split_plot.png" alt="Split Plot"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Split plot illustrating runtime (for solved instances) and optimality gap (for unsolved instances). The y-axis is divided into two regions: one showing actual runtimes for instances solved within the time limit, and one showing optimality gaps for instances where the time limit was exceeded.</td></tr>
+</tbody>
+</table>
+</div>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>For many problems, there is no single instance size metric to compare over.
+Usually, you can still classify the instances into size categories. However,
+for especially complex problems, it may be best to just provide a table with
+the results for the largest instances to give an idea of the model’s
+scalability.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="importance-of-including-tables"><a class="header" href="#importance-of-including-tables">Importance of Including Tables</a></h3>
+<p>Tables offer a concise and detailed view of benchmarking results. They allow
+readers to verify the accuracy of reported data, inspect individual instances,
+and complement high-level visual summaries such as plots.</p>
+<p>While the previous sections presented insightful plots for visualizing
+performance trends, it is essential to also include at least one table that
+contains the raw results for the key benchmark instances. Many high-quality
+papers rely solely on tables to present their results, as they provide
+transparency and precision.</p>
+<p>However, avoid including every table with all available data—this applies even
+to appendices. Instead, consider what information a critical reader would need
+to verify that your plots are not misleading. Focus on presenting the most
+relevant and interpretable results. A comprehensive dataset can always be linked
+in an external repository, but the tables within your paper should remain clear,
+selective, and to the point. Even if you are only optimizing for yourself, use
+plots to gain an overview but also check out the data tables.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: center"><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/table_samplns.png" alt="Table with Results"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/table_samplns.png" alt="Table with Results"></span></label></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: center">Example table from a recent publication, presenting detailed results of a new algorithm across benchmark instances. While less intuitive than plots, such tables enable readers to examine individual outcomes in detail.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="distinguishing-exploratory-and-workhorse-studies-in-benchmarking"><a class="header" href="#distinguishing-exploratory-and-workhorse-studies-in-benchmarking">Distinguishing Exploratory and Workhorse Studies in Benchmarking</a></h2>
+<p>Before diving into comprehensive benchmarking for scientific publications, it is
+essential to conduct preliminary investigations to assess your model’s
+capabilities and identify any foundational issues. This phase, known as
+<em>exploratory studies</em>, is crucial for establishing the basis for more detailed
+benchmarking, subsequently termed as <em>workhorse studies</em>. These latter studies
+aim to provide reliable answers to specific research questions and are often the
+core of academic publications. It is important to explicitly differentiate
+between these two study types and maintain their distinct purposes: exploratory
+studies for initial understanding and flexibility, and workhorse studies for
+rigorous, reproducible research.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/book_platypus.webp" alt="book_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>For a comprehensive exploration of benchmarking, I highly recommend Catherine
+C. McGeoch’s book,
+<a href="https://www.cambridge.org/core/books/guide-to-experimental-algorithmics/CDB0CB718F6250E0806C909E1D3D1082">“A Guide to Experimental Algorithmics”</a>,
+which offers an in-depth discussion on this topic.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="exploratory-studies-foundation-building"><a class="header" href="#exploratory-studies-foundation-building">Exploratory Studies: Foundation Building</a></h3>
+<p>Exploratory studies serve as a first step toward understanding both your model
+and the problem it aims to solve. This phase is focused on building intuition
+and identifying key characteristics before committing to formal benchmarking.</p>
+<ul>
+<li><strong>Objective</strong>: The goal at this stage is to gain early insights — not to draw
+definitive conclusions. Exploratory studies help identify realistic instance
+sizes, anticipate potential challenges, and narrow down hyperparameter search
+spaces.</li>
+</ul>
+<p>Avoid setting up elaborate benchmarking frameworks during this phase. Keep the
+process lightweight and flexible to enable rapid iteration. If updating your
+benchmarks becomes cumbersome each time you adjust your model, it will slow your
+progress and — since benchmarking code tends to be tedious — you may lose
+motivation quickly.</p>
+<p>From personal experience, I observed a significant drop in productivity when I
+first learned to build robust benchmarking setups. I began applying the same
+level of rigor to exploratory phases, mistakenly treating the setup as a one-off
+investment that would pay off in the long run. However, whenever you do
+something genuinely interesting, unexpected issues inevitably arise, requiring
+further iterations on the setup. In trying to anticipate such surprises, it
+becomes tempting to over-engineer the process—spending excessive time
+considering what could go wrong and preparing for every contingency, rather than
+simply getting started.</p>
+<p>Instead, strike a balance: avoid letting things become disorganized, but
+postpone formal benchmarking until you are ready to share results. For example,
+I used quick exploratory studies in a single jupyter notebook to estimate
+appropriate instance sizes for the benchmark plots shown earlier. Not a reliable
+part of a pipeline, but it got the job done quickly and only then I set up a
+proper pipeline to create my final plots and tables.</p>
+<h3 id="workhorse-studies-conducting-in-depth-evaluations"><a class="header" href="#workhorse-studies-conducting-in-depth-evaluations">Workhorse Studies: Conducting In-depth Evaluations</a></h3>
+<p>Workhorse studies follow the exploratory phase and are characterized by more
+structured and meticulous methodologies. This stage is essential for conducting
+comprehensive evaluations of your model and collecting substantive data for
+analysis.</p>
+<ul>
+<li><strong>Objective</strong>: These studies aim to answer specific research questions and
+yield meaningful insights. The approach is methodical, emphasizing clearly
+defined objectives. Benchmarks should be well-structured and sufficiently
+large to produce statistically significant results.</li>
+</ul>
+<p>While you can convert one of your exploratory studies into a workhorse study, I
+strongly recommend starting the data collection process from scratch. Make it as
+difficult as possible for outdated or flawed data to enter your benchmarking
+setup.</p>
+<p>Your exploratory studies should already have provided a reasonable estimate of
+the required runtime for benchmarks. Always ensure that you allocate sufficient
+time for potential failures and that your setup can resume if, for instance, a
+colleague inadvertently terminates your job. Monitor the results while the
+benchmarks are running—you do not want to wait a week only to discover that you
+forgot to save the solutions.</p>
+<p>I personally structure a workhorse study as follows:</p>
+<ol>
+<li>
+<p><strong>Hypothesis or Research Question</strong> Clearly define a hypothesis or research
+question that emerged during the exploratory phase.</p>
+</li>
+<li>
+<p><strong>Experiment Design</strong> Develop a detailed experimental plan, including the
+instance set, the models/configurations to be evaluated, and the metrics to
+be collected.</p>
+</li>
+<li>
+<p><strong>Benchmark Setup</strong> Implement a robust benchmarking framework that supports
+reproducibility and efficient execution.</p>
+</li>
+<li>
+<p><strong>Data Collection</strong> Execute the experiments, ensuring that all relevant data
+is collected and stored in a structured and reliable format.</p>
+</li>
+<li>
+<p><strong>Data Analysis</strong> Analyze the results using appropriate statistical and
+visualization techniques.</p>
+</li>
+<li>
+<p><strong>Discussion of Findings</strong> Interpret the results and discuss their
+implications in the context of the initial hypothesis or research question.</p>
+</li>
+<li>
+<p><strong>Threats to Validity</strong> Reflect on potential threats to the validity of your
+findings, such as biases in instance selection, model assumptions, or
+evaluation procedures.</p>
+</li>
+</ol>
+<h2 id="selecting-a-benchmark-instance-set"><a class="header" href="#selecting-a-benchmark-instance-set">Selecting a Benchmark Instance Set</a></h2>
+<p>Constructing a benchmark instance set is often more challenging than it first
+appears, especially when no established benchmarks exist. Even when such sets
+exist, they may be poorly sized or less realistic than anticipated. In fact,
+some seemingly realistic datasets may have had portions of the original data
+replaced with uniformly random values to preserve confidentiality, often without
+realizing that such modifications can substantially alter the problem’s
+characteristics. Crafting a high-quality benchmark instance set can be an art in
+itself. A notable example is the
+<a href="https://link.springer.com/article/10.1007/s12532-020-00194-3">MIPLIB collection</a>,
+which stands as a scientific contribution in its own right.</p>
+<p>If you already have a deployed implementation, the process is fortunately quite
+straightforward. You can collect the instances that have been solved in the past
+and use them (or a representative subset) as your benchmark set. Performing
+basic data analysis to examine the distribution of instance characteristics is
+advisable; for example, it may turn out that 99% of the instances are trivial,
+while the remaining 1% are significantly more challenging and thus more relevant
+for improvement. In most cases, basic domain knowledge and judgment are often
+sufficient to construct a useful benchmark set without the need for particularly
+creative solutions.</p>
+<p>If you are not in this fortunate position, the first step is to check whether
+any public data is available for your problem or for a sufficiently similar one.
+For instance, although the widely used
+<a href="https://www.math.uwaterloo.ca/tsp/data/index.html">TSPLIB</a> benchmark set for
+the Traveling Salesman Problem (TSP) contains only distance information, it is
+relatively straightforward to generate Capacitated Vehicle Routing Problem
+(CVRP) instances from it, allowing the reuse of well-structured and challenging
+inputs for a related problem. This can be done by randomly selecting a depot and
+assigning a vehicle capacity based on a fraction of a heuristic TSP solution. If
+you obtain readily available instances, be sure to verify whether they remain
+challenging; they may originate from a different era or may not have been
+well-designed, as not everything published online is of high quality (although I
+hope that this Primer is).</p>
+<p>If no suitable public benchmarks are available, you will need to generate your
+own instances. Even with public benchmarks available, generating your own
+instances can still be beneficial to generate additional instances in order to
+control specific parameters and systematically evaluate the impact of varying a
+single factor on your model’s performance. In typical benchmark sets, the
+diverse instances can confound the effects of individual parameters, making it
+difficult to isolate their impact without large datasets and careful statistical
+design. Nevertheless, it is important to maintain diversity within your general
+instance set to ensure that your model remains robust and capable of handling a
+broad range of scenarios.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 85%;">
+<p>To deepen your understanding of benchmark instance diversity, consider the
+concept of <strong>Instance Space Analysis</strong>. Kate Smith-Miles offers an insightful
+<a href="https://www.youtube.com/watch?v=-2t2c9-snf0">30-minute talk on this topic</a>,
+exploring how analyzing the space of instances can guide better instance
+selection and generation.</p>
+</div>
+
+        
+<div style="width: 15%; padding-right: 10px; border-radius: 4px;"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/tv_platypus.webp" alt="tv_platypus.webp" style="width: 100%;"></div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>When implementing your own instance generation, it is often possible to leverage
+existing tools. For example,
+<a href="https://networkx.org/documentation/stable/reference/generators.html">NetworkX provides a comprehensive collection of random graph generators</a>
+that can be adapted to suit a variety of problem settings. An exploratory study
+is usually necessary to identify which generator aligns best with the
+requirements of your specific problem. For generating other types of values, you
+can experiment with different random distributions. One particularly effective
+technique is using images to define spatial or value distributions, for example,
+treating pixel intensities as sampling probabilities.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>It is also advisable not to combine all your instances into a single set, but
+instead to evaluate performance separately across different benchmark groups.
+This approach often reveals interesting and meaningful performance
+differences.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>A final point worth emphasizing is the importance of generating and storing
+proper instance files, rather than relying solely on the seed of a pseudo-random
+number generator. This is a recurring concern I have encountered with both
+experienced peers and students. While pseudo-random generators are valuable for
+introducing randomized but reproducible elements into algorithms, they are not a
+substitute for persistently stored data. (That said, I have seen too many cases
+where a student unknowingly computed the mean over multiple runs using the same
+seed.) Although, in theory, a seed combined with the source code should suffice
+to reproduce a complete experiment, in practice, code tends to degrade more
+quickly than data. This is especially true for C++ code, which may be less
+reproducible than anticipated due to subtle instances of undefined behavior,
+even among experienced programmers.</p>
+<h2 id="efficiently-managing-your-benchmarks"><a class="header" href="#efficiently-managing-your-benchmarks">Efficiently Managing Your Benchmarks</a></h2>
+<p>Benchmark data management can quickly become complex, especially when managing
+multiple experiments and research questions simultaneously. The following
+strategies can help maintain an organized workflow and ensure that your results
+remain reliable:</p>
+<ul>
+<li>
+<p><strong>Folder Structure:</strong> Maintain a clear and consistent folder hierarchy for
+your experiments. A typical setup includes a top-level <code>evaluations</code> directory
+with descriptive subfolders for each experiment. For example:</p>
+<pre><code>evaluations
+├── tsp
+│   ├── 2023-11-18_random_euclidean
+│   │   ├── PRIVATE_DATA
+│   │   │   ├── ... all data for debugging and internal use
+│   │   ├── PUBLIC_DATA
+│   │   │   ├── ... curated data intended for sharing
+│   │   ├── _utils               # optional
+│   │   │   ├── ... shared utility functions to keep top level clean
+│   │   ├── README.md            # Brief description of the experiment
+│   │   ├── 00_generate_instances.py
+│   │   ├── 01_run_experiments.py
+│   │   ├── ...
+│   ├── 2023-11-18_tsplib
+│   │   ├── PRIVATE_DATA
+│   │   │   ├── ... debugging data
+│   │   ├── PUBLIC_DATA
+│   │   │   ├── ... selected shareable data
+│   │   ├── README.md
+│   │   ├── 01_run_experiments.py
+│   │   ├── ...
+</code></pre>
+</li>
+<li>
+<p><strong>Documentation:</strong> It is easy to forget why or when a particular experiment
+was conducted. Always include a brief <code>README.md</code> file with essential notes.
+This document does not need to be polished initially, but it should capture
+the core context. The more important the experiment, the more beneficial it is
+to revisit and enhance the documentation once the experiment is underway and
+you have had time to reflect on its purpose and outcomes.</p>
+</li>
+<li>
+<p><strong>Redundancy:</strong> Excessive concern about redundancy in your data and code is
+generally unnecessary. Evaluation setups are not production systems and are
+not expected to be maintained over the long term. In fact, redundancy,
+particularly in utility functions, can simplify refactoring. Legacy
+experiments can continue using older versions of the code, and updates can be
+applied selectively. It is advisable to include a brief changelog in each
+utility file to indicate the version in use. Consider this a lightweight form
+of dependency management. Although copying and pasting code may feel
+inappropriate to a software engineer trained in best practices, this portion
+of your work is typically intended to be static for reproducibility, rather
+than actively maintained.</p>
+</li>
+<li>
+<p><strong>Extensive Private and Simple Public Data:</strong> Organize your data into two
+sections: one for private use and one for public dissemination. The private
+section should contain all raw and intermediate data to facilitate future
+investigations into anomalies or unexpected behavior. The public section
+should be concise, curated, and optimized for analysis and sharing. If the
+private data grows too large, consider transferring it to external storage and
+leaving a reference or note indicating its location, ideally with the hope
+that it will not be needed again. If your experiments are not huge, you may
+also be able to store all data in the public section.</p>
+</li>
+<li>
+<p><strong>Experiment Flexibility:</strong> Design experiments to be both interruptible and
+extensible. This allows long-running studies to be paused and resumed, and new
+models or configurations to be added without restarting the entire process.
+Such flexibility is particularly valuable in exploratory research, which often
+involves frequent iterations, as well as in large-scale, long-duration runs.
+The longer an experiment runs, the more likely it is that it will be
+interrupted by system updates, network failures, or other unforeseen events.</p>
+</li>
+<li>
+<p><strong>Parallelization:</strong> Obtaining results quickly can help maintain momentum and
+focus. Learn to utilize a computing cluster or cloud infrastructure to
+parallelize experiments. Although there is an initial learning curve, the
+effort required to implement parallelization is usually small in comparison to
+the efficiency gains it provides.</p>
+</li>
+</ul>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Because existing tools did not fully satisfy my requirements, I developed
+<a href="https://github.com/d-krupke/AlgBench">AlgBench</a> to manage benchmarking
+results and <a href="https://github.com/d-krupke/slurminade">Slurminade</a> to simplify
+experiment distribution on computing clusters through a decorator-based
+interface. However, more effective solutions may now be available,
+particularly from the machine learning community. If you are aware of tools
+you find useful, I would be very interested in hearing about them and would be
+glad to explore their potential.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<hr>
+<p><em>The <strong>CP-SAT Primer</strong> is maintained by <a href="https://github.com/d-krupke">Dominik Krupke</a> at the <a href="https://www.ibr.cs.tu-bs.de/alg/index.html">Algorithms Division, TU Braunschweig</a>, and is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>. <a href="https://github.com/d-krupke/cpsat-primer/pulls">Contributions are welcome</a>.</em></p>
+<p><em>If you find the primer helpful, consider leaving a ⭐ on <a href="https://github.com/d-krupke/cpsat-primer">GitHub (750⭐)</a> or <a href="https://www.linkedin.com/in/dominik-krupke-9869b2241/">sharing your feedback/experience</a>. Your support helps improve and sustain this free resource.</em></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="lns.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="declarative_modeling.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="lns.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="declarative_modeling.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

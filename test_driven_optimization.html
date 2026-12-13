@@ -1,0 +1,2618 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <meta name="robots" content="noindex, nofollow">
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Test-Driven Development - The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-8ef3ddfa.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-7587a4b2.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The CP-SAT Primer - Using and Understanding Google OR-Tools&#x27; CP-SAT Solver</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/d-krupke/cpsat-primer/edit/main/chapters/./test_driven_optimization.md" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
+                            <span class=fa-svg id="git-edit-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M421.7 220.3l-11.3 11.3-22.6 22.6-205 205c-6.6 6.6-14.8 11.5-23.8 14.1L30.8 511c-8.4 2.5-17.5 .2-23.7-6.1S-1.5 489.7 1 481.2L38.7 353.1c2.6-9 7.5-17.2 14.1-23.8l205-205 22.6-22.6 11.3-11.3 33.9 33.9 62.1 62.1 33.9 33.9zM96 353.9l-9.3 9.3c-.9 .9-1.6 2.1-2 3.4l-25.3 86 86-25.3c1.3-.4 2.5-1.1 3.4-2l9.3-9.3H112c-8.8 0-16-7.2-16-16V353.9zM453.3 19.3l39.4 39.4c25 25 25 65.5 0 90.5l-14.5 14.5-22.6 22.6-11.3 11.3-33.9-33.9-62.1-62.1L314.3 67.7l11.3-11.3 22.6-22.6 14.5-14.5c25-25 65.5-25 90.5 0z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- This file was generated by the `.scripts/build.py` script. Do not edit it manually. -->
+<h1 id="test-driven-development-with-cp-sat"><a class="header" href="#test-driven-development-with-cp-sat">Test-Driven Development with CP-SAT</a></h1>
+<!-- START_SKIP_FOR_README -->
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/crashtest_platypus.webp" alt="Cover Image"><span class="img-wrapper"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/crashtest_platypus.webp" alt="Cover Image"></span></label></p>
+<!-- STOP_SKIP_FOR_README -->
+<p><a name="test-driven-optimization"></a></p>
+<p>In this chapter, we demonstrate how to apply test-driven development (TDD)
+principles to the nurse rostering problem using the CP-SAT solver. Our objective
+is to build a model that is modular, thoroughly tested, extensible, and
+straightforward to maintain.</p>
+<p>I consider TDD a valuable approach for optimization problems, even though I do
+not follow the formal TDD cycle strictly. Writing tests early helps clarify
+requirements, refine problem specifications, and expose ambiguities in the
+initial formulation. In many real-world scenarios, the problem statement is
+incomplete or evolving. By expressing expectations as executable tests, we can
+communicate requirements more effectively and adjust them as new insights
+emerge.</p>
+<p>The nurse rostering problem is particularly suitable for illustrating this
+approach. It represents a class of scheduling problems where constraints and
+objectives change frequently in response to stakeholder feedback. In such
+settings, modular design and systematic testing substantially reduce the cost of
+adapting and validating the model as requirements evolve.</p>
+<p>For small or well-defined problems, a simple implementation with a few manual
+checks may suffice. However, as complexity grows and outcomes become harder to
+verify informally, a structured, test-driven approach proves highly beneficial.
+It allows the problem to be decomposed into smaller, testable components that
+can be incrementally implemented, validated, and refined.</p>
+<p>This chapter does not advocate for perfection at the outset. In practice,
+building a working prototype often comes first, and design improvements are
+introduced once they offer clear benefits. The key is to maintain a balance
+between rapid prototyping and introducing structure and tests at the right stage
+of development.</p>
+<p>We will incrementally construct a nurse rostering model using CP-SAT, guided by
+test-driven principles. The workflow includes defining formal <strong>data schemas</strong>
+for inputs and outputs, implementing <strong>solver-independent validation functions</strong>
+that encode constraints and objectives, and creating <strong>modular components</strong> for
+decision variables, constraints, and soft objectives. We conclude by combining
+these modules into a complete solver and verifying its solutions on test
+instances. However, before doing so, we will briefly review a classical approach
+and what can go wrong when the problem complexity increases.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>This chapter is not intended as a strict guideline but as one possible
+approach. I do not follow every step outlined here in every project. Instead,
+I aim to share principles that I have found useful in practice. Operations
+researchers may gain insights into software engineering practices, while
+software engineers may learn how to apply their skills to optimization models.
+Experienced optimizers may find value in comparing their own approach with the
+one presented here.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<hr>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 85%;">
+<p>There appears to be limited material addressing software engineering practices
+specifically in operations research. However, the talk
+<a href="https://www.gurobi.com/resources/webinar-events/optimization-modeling-the-art-of-not-making-it-an-art"><em>Optimization Modeling: The Art of Not Making It an Art</em></a>
+by Ronald van der Velden (Gurobi) is an excellent resource that partially
+overlaps with the themes discussed in this chapter. The
+<a href="https://gurobi.github.io/slides/art-of-not-art.html">slides</a> are available
+without registration, and there is also a
+<a href="https://www.gurobi.com/resources/blog/optimization-modeling-the-art-of-not-making-it-an-art">companion blog post</a>.</p>
+</div>
+
+        
+<div style="width: 15%; padding-right: 10px; border-radius: 4px;"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/tv_platypus.webp" alt="tv_platypus.webp" style="width: 100%;"></div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>You can find the complete code for this chapter
+<a href="https://github.com/d-krupke/cpsat-primer/tree/main/examples/tdd">here</a>.</p>
+<h2 id="classical-steps-for-textbook-problems"><a class="header" href="#classical-steps-for-textbook-problems">Classical Steps for Textbook Problems</a></h2>
+<!-- From classroom to complex reality -->
+<p>Before introducing the more advanced TDD-inspired workflow, let us briefly
+review a classical approach to implementing optimization models, as commonly
+encountered in textbook exercises or university homework. This traditional
+approach can also be effective for many real-world problems, provided their
+complexity remains moderate. However, real-world problems often introduce
+additional challenges that are absent from well-structured academic exercises.
+As the problem complexity increases, this classical approach becomes difficult
+to manage. We will therefore explore how software engineering practices can help
+address these challenges.</p>
+<p>Let us consider a concrete example: the <strong>Facility Location Problem (FLP)</strong>. To
+set the right context, we will present it as if it were stated directly on a
+homework sheet:</p>
+<!-- Textbook Exercise FLP -->
+<blockquote>
+<p>A delivery company is planning to open new warehouses to serve its customers.
+There is a set \( F \) of potential warehouse locations, and a set \( C \) of
+customers who need to receive their orders.</p>
+<p>Opening a warehouse at location \( i \in F \) comes with a fixed cost \( f_i \).
+Shipping goods from warehouse \( i \in F \) to customer \( j \in C \) costs \( c_{i,j} \).</p>
+<p>Every customer \( j \in C \) must be served by exactly one warehouse, and a
+warehouse can only ship goods if it is actually opened.</p>
+<p>The company needs to decide which warehouse locations \( i \in F \) to open and
+which warehouse will serve each customer \( j \in C \) so that the total
+cost—consisting of the opening costs \( f_i \) and the shipping costs \( c_{i,j} \)—is
+as small as possible.</p>
+</blockquote>
+<!-- Approach to convert it into a mathematical model -->
+<p>Now, a good idea would be to highlight parameters, decisions, constraints, and
+objectives in the text (using different colors), and then write down the
+mathematical formulation of the problem in the following steps:</p>
+<ol>
+<li><strong>Parameters:</strong> Define the problem parameters, specifying the input data for
+the model.</li>
+<li><strong>Decision Variables:</strong> Define the variables representing the decisions or
+assignments to be made.</li>
+<li><strong>Constraints and Objectives:</strong> Specify the constraints that must be
+satisfied and the objectives to be optimized.</li>
+</ol>
+<!-- The mathematical model -->
+<p>For this problem, this would look like this:</p>
+<blockquote>
+<p><strong>Parameters:</strong></p>
+<ul>
+<li>\( F \): Set of potential facility locations.</li>
+<li>\( C \): Set of customers.</li>
+<li>\( f_i \in \mathbb{N}_0 \) for \( i \in F \): Fixed cost of opening facility \( i \).</li>
+<li>\( c_{i,j} \in \mathbb{N}_0 \) for \( i \in F, j \in C \): Cost of serving customer
+\( j \) from facility \( i \).</li>
+</ul>
+<p><strong>Decision Variables:</strong></p>
+<ul>
+<li>\( y_i \in \mathbb{B} \ \forall i \in F \): \( y_i = 1 \) if facility \( i \) is opened,
+and 0 otherwise.</li>
+<li>\( x_{i,j} \in \mathbb{B} \ \forall i \in F, j \in C \): \( x_{i,j} = 1 \) if
+customer \( j \) is served by facility \( i \), and 0 otherwise.</li>
+</ul>
+<p><strong>Objective Function:</strong></p>
+<p>Minimize the total cost of opening facilities and serving customers:
+\( \min \sum_{i \in F} f_i \cdot y_i + \sum_{i \in F} \sum_{j \in C} c_{i,j} \cdot x_{i,j}. \)</p>
+<p><strong>Constraints:</strong></p>
+<ol>
+<li><strong>Customer Assignment:</strong> Each customer must be served by exactly one open
+facility: \( \sum_{i \in F} x_{i,j} = 1 \quad \forall j \in C. \)</li>
+<li><strong>Facility Activation:</strong> A customer can only be served by a facility if
+that facility is open: \( x_{i,j} \leq y_i \quad \forall i \in F, j \in C. \)</li>
+</ol>
+</blockquote>
+<!-- The mathematical model is concise and precise -->
+<p>The mathematical notation is so compact that one can easily work through it on a
+whiteboard or a sheet of paper, which makes it ideal for group discussions. Such
+concise, precise notation also makes it easier to identify inconsistencies or
+errors directly at least for smaller problems.</p>
+<!-- implementation -->
+<p>Finally, you implement it either with your favorite optimization framework or
+modelling language. In case of an exercise, it is also very likely that your
+instructor has already provided some test instances, which you can use to verify
+your implementation.</p>
+<pre><code class="language-python">from ortools.sat.python import cp_model
+
+# 1. Parameters
+F = [1, 2, 3]  # Set of potential facility locations.
+C = [1, 2, 3]  # Set of customers.
+f = {1: 100, 2: 200, 3: 150}  # Fixed cost f[i] of opening facility i.
+c = {1: {1: 10, 2: 20, 3: 30},
+     2: {1: 15, 2: 25, 3: 35},
+     3: {1: 20, 2: 30, 3: 40}}  # Cost c[i][j] of serving customer j from facility i.
+
+model = cp_model.CpModel()
+
+# 2. Decision variables
+y = {i: model.new_bool_var(f'y_{i}') for i in F}  # y[i] = 1 if facility i is opened.
+x = {(i, j): model.new_bool_var(f'x_{i}_{j}') for i in F for j in C}  # x[i,j] = 1 if customer j is served by facility i.
+
+# 3. Objective function
+model.minimize(
+    sum(f[i] * y[i] for i in F) + sum(c[i][j] * x[i, j] for i in F for j in C)
+)
+# 4. Constraints
+for j in C:
+    model.add(sum(x[i, j] for i in F) == 1)  # Each customer must be served by exactly one open facility.
+for i in F:
+    for j in C:
+        model.add(x[i, j] &lt;= y[i])  # A customer can only be served by a facility if that facility is open.
+
+# Solve the model
+solver = cp_model.CpSolver()
+status = solver.solve(model)
+# ...
+</code></pre>
+<!-- classes instead of functions -->
+<p>Usually you would implement this in a function; however, I often need to make
+models incremental, which is not compatible with stateless functions. Moreover,
+using classes in Python is almost as straightforward as using pure functions.
+Being able to manipulate the model after construction, like fixing certain
+variables, also makes it easier to test and debug.</p>
+<!-- Example of wrapping it into a class. -->
+<p>I would encapsulate this code in a class to enhance reusability, resulting in an
+implementation similar to the following:</p>
+<pre><code class="language-python">class FacilityLocationModel:
+    def __init__(self, F, C, f, c):
+        self.F, self.C, self.f, self.c = F, C, f, c
+        self.model = cp_model.CpModel()
+
+        # 2. Decision variables
+        self.y = {i: self.model.new_bool_var(f'y_{i}') for i in self.F}  # y[i] = 1 if facility i is opened.
+        # ...
+
+    def solve(self, **parameters):
+        # Solve the model
+        solver = cp_model.CpSolver()
+        # ...
+</code></pre>
+<!-- you could also just directly model it in code -->
+<p>As you can see, the implementation is actually nearly identical to the
+mathematical formulation and many experts may opt to directly implement it,
+especially when using modeling languages like Pyomo, GAMS, or AMPL.</p>
+<!-- also works for many practical cases as many practical problems are basic -->
+<p>In practice, many cases are still simple enough to follow this workflow.
+Although the data may not be readily available or may require extensive
+preprocessing, and the problem statement may not yet be fully defined, it is
+often possible to sketch the mathematical formulation and then implement it in a
+single step. This is particularly feasible because many problems are essentially
+well-known combinatorial optimization problems, merely obscured by
+domain-specific terminology. With experience, you can often identify the
+underlying structure of the problem quickly and adapt them to custom constraints
+with ease.</p>
+<!-- perfect for simple problems -->
+<p>As long as the model remains this simple, you may only need to add a few basic
+tests to verify that the solutions behave as expected; there is no need for
+modularization or extensive validation functions. Such a model is easy to
+understand and can be implemented within minutes. It can be presented on a
+single slide, and any additional structure would likely introduce unnecessary
+complexity rather than improving clarity.</p>
+<!-- from simplifying abstraction to incomprehensible, similar to tech debt -->
+<p>Mathematical abstraction can simplify a problem; however, it can also become so
+abstract that the original problem is no longer recognizable. While the
+threshold varies depending on one’s background, there comes a point at which
+monolithic mathematical formulations become incomprehensible, and even minor
+modifications require significant effort. It will also be extremely difficult to
+debug such a model if you cannot look at components in isolation. This situation
+parallels a software architecture that, while initially straightforward, has
+accumulated complexity through incremental growth, to the point where any
+modification is fraught with risk and development velocity suffers.</p>
+<!-- Examples of things that can go wrong -->
+<p>Here are a few things that can go wrong when the model grows too complex:</p>
+<ul>
+<li>You are the only one who understands the model, making it unmaintainable by
+others.</li>
+<li>Even you no longer fully understand the model, causing simple changes to take
+forever or to break things—often only discovered when it fails in production.</li>
+<li>The model’s complexity makes it impossible to verify individual components in
+isolation, making root-cause analysis extremely difficult.</li>
+<li>Testing becomes impractical, leaving you with constant doubts about whether
+the model is correct.</li>
+<li>A subtle bug silently excludes high-quality solutions, leading to significant
+opportunity loss without any explicit error.</li>
+<li>Bad or inconsistent data goes undetected due to missing validation checks,
+producing incorrect results and eroding trust in your code.</li>
+<li>Communication with stakeholders breaks down because you lack a clear, shared
+language to formally specify requirements.</li>
+<li>The model becomes so convoluted that implementing all requirements—or even
+building a first useful prototype—feels impossible.</li>
+<li>No clear input/output data interfaces, making collaboration and integration
+difficult.</li>
+<li>…</li>
+</ul>
+<!-- These are failures on the "easy" parts -->
+<p>All of these issues may fail the project, before even reaching the real
+challenges of optimizing scalability and ensuring real-world accuracy.</p>
+<!-- Overview -->
+<p>In the remainder of this chapter, we will explore how to avoid this situation by
+applying software engineering practices to optimization models on the example of
+the nurse rostering problem. We will do the following steps:</p>
+<ol>
+<li><strong>Data Schema:</strong> Define structured schemas for the problem instance and
+solution, covering parameters and parts of the decision space.</li>
+<li><strong>Validation Functions:</strong> Implement functions to verify feasibility and
+compute objective values, serving as the formal specification.</li>
+<li><strong>Decision Variables:</strong> Introduce decision variables encapsulated in
+containers to simplify constraint and objective construction.</li>
+<li><strong>Modular Constraints and Objectives:</strong> Build constraints and soft objectives
+as independent, testable modules.</li>
+<li><strong>Solver Integration:</strong> Combine these components into a complete CP-SAT model
+and test it in completion to check that the components work together as
+expected.</li>
+</ol>
+<!-- not all-or-nothing -->
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>You can transition fluently between the two approaches; it is not an
+all-or-nothing choice. It is entirely feasible to adopt only parts of the
+approach described here and apply them to selected aspects of the problem.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h2 id="the-nurse-rostering-problem"><a class="header" href="#the-nurse-rostering-problem">The Nurse Rostering Problem</a></h2>
+<p>Before implementing a solution, we first outline the nurse rostering problem and
+its initial requirements. The
+<a href="https://en.wikipedia.org/wiki/Nurse_scheduling_problem">nurse rostering problem</a>
+involves assigning a set of nurses to shifts over a defined planning horizon.
+Each shift has a specified demand indicating the minimum number of nurses
+required. The goal is to produce an assignment that satisfies all operational
+constraints while optimizing soft preferences and priorities. In this example,
+the requirements are as follows:</p>
+<p><strong>Constraints (Hard Requirements):</strong></p>
+<ol>
+<li><strong>Unavailability Constraint:</strong> A nurse must not be assigned to any shift for
+which they are unavailable or explicitly blocked.</li>
+<li><strong>Shift Coverage Requirement:</strong> Each shift must be staffed with a sufficient
+number of nurses to meet its demand.</li>
+<li><strong>Rest Period Constraint:</strong> A nurse must have an adequate rest period between
+consecutive shifts. If the interval between the end of one shift and the
+start of the next is too short, the nurse cannot be assigned to both.</li>
+</ol>
+<p><strong>Objectives (Soft Goals):</strong></p>
+<ol>
+<li><strong>Preference Satisfaction:</strong> Nurses may indicate preferences for particular
+shifts. The model should honor these preferences wherever possible.</li>
+<li><strong>Staffing Preference:</strong> Internal staff members should be preferred over
+external or contract nurses when all other constraints are satisfied.</li>
+</ol>
+<p>To keep the initial formulation manageable, we start with this limited set of
+constraints and objectives. The implementation is designed to be <strong>modular and
+extensible</strong>, allowing additional requirements—such as fairness, seniority,
+on-call shifts, and others—to be introduced later with minimal refactoring.
+While the initial requirements may still be easily implemented in a monolithic
+model, it should already be complex enough to illustrate the benefits of a more
+structured, test-driven approach.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>This chapter focuses on correctness, not performance. First, ensure the
+solution is correct; only then focus on making it efficient. Correspondingly,
+the implementation here may not be the most efficient.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h2 id="instance-and-solution-schema"><a class="header" href="#instance-and-solution-schema">Instance and Solution Schema</a></h2>
+<!-- Textbook examples assume perfect data; real-world data rarely is -->
+<p>In academic or textbook settings, one often starts with clean, well-structured
+data that is perfectly tailored to the problem at hand. In real-world projects,
+however, this is rarely the case. You are often lucky to receive any data at
+all—let alone data that is complete, consistent, and ready for use.</p>
+<!-- Data might not even exist yet, or only on paper, or be incomplete -->
+<p>Data may not yet exist in digital form, or it may still be collected
+manually—perhaps even on paper. Even if a digital system is under development,
+it may not yet be deployed, and any available data might be outdated or
+incomplete. Privacy concerns or legal constraints may further restrict access to
+critical information, especially when working with personnel data, such as nurse
+schedules.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Obtain a data sample as early as possible, even if it is only an “educated
+guess” or a small subset of the actual dataset. Such samples simplify the
+extraction of test cases and support iterative discussions with stakeholders,
+who often overlook trivial but important details. For instance, the model
+developed here does not enforce a single shift per day, focusing instead on
+rest periods and total working hours over a given period (e.g., a week).
+Stakeholders are likely to recognize such omissions as soon as they review a
+solution for a realistic instance. Addressing these issues typically requires
+an agile, iterative process, which we omit here for simplicity but which can
+be applied throughout all phases of this example.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<!-- Even available data is often inconsistent or unreliable -->
+<p>And when the data does arrive, it often brings problems of its own. It may be
+incomplete, contain contradictory entries, or be structured inconsistently.
+Excel remains a de facto standard in many organizations, which introduces risks
+such as data type mismatches, inconsistent formatting, or broken formulas. Even
+worse are schemaless databases like Firestore, which offer no guarantees about
+the structure or consistency of stored documents. It is not uncommon to find
+fields that sometimes contain integers, sometimes strings, and occasionally just
+vanish altogether—along with keys that are misspelled, duplicated, or silently
+dropped.</p>
+<!-- Bad input leads to failure in your code, not just theirs -->
+<p>In such environments, any error in the data will propagate directly to your
+application. Your logic fails not because your model is incorrect, but because
+upstream inputs violate assumptions you did not realize you were making.</p>
+<!-- Introduce schema validation and Pydantic as solution -->
+<p>After enough frustrating encounters with malformed data, I became a strong
+proponent of defining formal data schemas as a first step in any serious
+optimization project. For Python, I have found
+<a href="https://docs.pydantic.dev/latest/">Pydantic</a> to be an excellent tool: it allows
+you to define input and output schemas declaratively, enforces type checks and
+invariants automatically, and raises clear validation errors when assumptions
+are violated. With these schemas in place, problems can be caught early and
+diagnosed easily—long before they produce incorrect results or puzzling
+failures.</p>
+<!-- Schemas are not just for machines; they clarify team communication -->
+<p>Defining a schema is also crucial for ensuring that all collaborators (including
+clients) are aligned in their understanding of the problem. You may all be using
+the same terms—like “shift”, “start time”, or “duration”—but interpret them
+differently. Is that duration in seconds, minutes, or hours? Is the “shift ID”
+an index or a foreign key to a separate table? Without a precise schema, it is
+easy to make dangerous assumptions.</p>
+<!-- Example from history: Mars Climate Orbiter -->
+<p>A vivid historical example is the loss of the
+<a href="https://en.wikipedia.org/wiki/Mars_Climate_Orbiter">Mars Climate Orbiter</a>
+in 1999. The spacecraft was destroyed because one team used imperial units while
+another expected metric, and there was no enforced contract between the systems.
+The entire $327 million mission failed because of a silent mismatch in a shared
+data interface. While most optimization projects are not launching spacecraft,
+the takeaway is just as relevant: never assume shared understanding—make your
+assumptions explicit.</p>
+<!-- Start with schemas before writing any logic -->
+<p>That is why I prefer to define and document both the input and output schemas at
+the beginning of a project, even before writing the first line of algorithmic
+code. It helps formalize the problem, clarifies the roles of different fields,
+and allows everyone to work toward the same structure. Even if the schema
+evolves over time (and it almost certainly will), the evolution is transparent,
+versioned, and easy to manage.</p>
+<!-- Summary: schemas are foundational -->
+<p>Below is the data schema we will be using for the nurse rostering problem. We
+made two non-trivial additions: <code>preferred_shift_weight</code> and <code>staff_weight</code>.
+These will unlikely be part of the initial problem formulation, but as we have
+two objectives, this would allow us to easily weight the two objectives against
+each other. It could be that later on, we decide that the optimization should be
+lexicographic, making these weights irrelevant, but it is a good starting point
+to have at least some way of balancing the two objectives. If there are more
+parameters to specify the problem, e.g., switching constraints on and off, I
+would create a separate <code>NurseRosteringParameters</code> class that contains these
+parameters, instead of integrating them into the instance schema, but let us
+skip that for simplicity.</p>
+<pre><code class="language-python">"""
+This module defines the data schema for the nurse rostering problem.
+Note that this is just a random variant of the nurse rostering problem.
+
+We define the instance and solution data structures using Pydantic.
+"""
+
+from datetime import datetime, timedelta
+from pydantic import BaseModel, Field, NonNegativeInt, model_validator, PositiveInt
+import uuid
+
+# Semantic type aliases for clarity
+NurseUid = int
+ShiftUid = int
+
+
+def generate_random_uid() -&gt; int:
+    # Use uuid4 and convert to an integer (truncated to 64 bits for practical use)
+    return uuid.uuid4().int &gt;&gt; 64
+
+
+class Nurse(BaseModel):
+    """
+    Represents a nurse whose shifts we want to plan. Will be part of `NurseRosteringInstance`.
+    """
+    uid: NurseUid = Field(
+        default_factory=generate_random_uid,
+        description="Unique identifier for the nurse",
+    )
+    name: str = Field(..., description="Name of the nurse")
+    preferred_shifts: set[ShiftUid] = Field(
+        ..., description="List of preferred shift UIDs for the nurse"
+    )
+    blocked_shifts: set[ShiftUid] = Field(
+        ..., description="List of blocked shift UIDs for the nurse"
+    )
+    staff: bool = Field(
+        ...,
+        description="Indicates if the nurse is a staff member (True) or a contractor (False)",
+    )
+    min_time_between_shifts: timedelta = Field(
+        ..., description="Minimum off duty time between two shifts for the same nurse"
+    )
+    preferred_shift_weight: NonNegativeInt = Field(
+        default=1,
+        description="The weight in the objective function for every assigned preference.",
+    )
+
+
+class Shift(BaseModel):
+    """
+    Represents a shift that needs to be covered by nurses. Will be part of `NurseRosteringInstance`.
+    """
+    uid: ShiftUid = Field(
+        default_factory=generate_random_uid,
+        description="Unique identifier for the shift",
+    )
+    name: str = Field(..., description="Name of the shift (e.g., '2025-01-01 Morning')")
+    start_time: datetime = Field(
+        ..., description="Start time of the shift as a full datetime (YYYY-MM-DD HH:MM)"
+    )
+    end_time: datetime = Field(..., description="End time of the shift as a full datetime (YYYY-MM-DD HH:MM)")
+    demand: NonNegativeInt = Field(
+        ..., description="Number of nurses required for this shift"
+    )
+
+class NurseRosteringInstance(BaseModel):
+    """
+    This schema defines the INPUT for the nurse rostering problem.
+    """
+    nurses: list[Nurse] = Field(
+        ..., description="List of nurses in the rostering instance"
+    )
+    shifts: list[Shift] = Field(
+        ...,
+        description="List of shifts that need to be covered. Shifts must be sorted in time.",
+    )
+    staff_weight: int = Field(
+        default=1,
+        description="The weight in the objective function for each assigned staff nurse.",
+    )
+
+    @model_validator(mode="after")
+    def validate_shifts_unique_uids(self):
+        """
+        Ensure that all shifts have unique UIDs to avoid conflicts.
+        """
+        shift_uids = {shift.uid for shift in self.shifts}
+        if len(shift_uids) != len(self.shifts):
+            raise ValueError("Shift UIDs must be unique.")
+        return self
+
+    @model_validator(mode="after")
+    def validate_nurses_unique_uids(self):
+        """
+        Ensure that all nurses have unique UIDs to avoid conflicts.
+        """
+        nurse_uids = {nurse.uid for nurse in self.nurses}
+        if len(nurse_uids) != len(self.nurses):
+            raise ValueError("Nurse UIDs must be unique.")
+        return self
+
+    @model_validator(mode="after")
+    def validate_shifts_sorted_by_time(self):
+        """
+        Ensure that shifts are sorted by start time.
+        """
+        for shift_a, shift_b in zip(self.shifts, self.shifts[1:]):
+            if shift_a.start_time &gt; shift_b.start_time:
+                raise ValueError("Shifts must be sorted by start time.")
+        return self
+</code></pre>
+<!-- Solution schema and pydantic vs native lists -->
+<p>For the solution, each shift is mapped to a list of assigned nurses. In
+addition, the objective value and the timestamp at which the solution was
+computed are recorded. As a potential improvement, the <code>list[NurseUid]</code>
+structure could be replaced with a dedicated Pydantic model. This approach would
+allow for the inclusion of additional shift-specific data in the future, which
+cannot be directly attached to a plain <code>list</code>. Such a design would be
+particularly advantageous when the solution must be presented in a user
+interface. Nevertheless, as long as the base object is defined as a Pydantic
+model, it is generally possible to maintain backward compatibility when
+extending the schema, even when certain native Python elements are involved.</p>
+<pre><code class="language-python">class NurseRosteringSolution(BaseModel):
+    """
+    This schema defines the OUTPUT for the nurse rostering problem.
+    """
+    nurses_at_shifts: dict[ShiftUid, list[NurseUid]] = Field(
+        ..., description="Maps shift UIDs to lists of assigned nurse UIDs."
+    )
+    objective_value: int = Field(
+        description="Objective value of the computed solution."
+    )
+    timestamp: datetime = Field(
+        default_factory=datetime.now,
+        description="Time when the solution was generated. Takes little space and can be extremely useful when investigating issues with the solution. Optimally, also add the revision of the algorithm that generated the solution, e.g., by using a git commit hash.",
+    )
+    # Validation of the solution will be handled in a separate module.
+</code></pre>
+<p>With these schemas in place, it becomes immediately clear what structure the
+input and output must follow. The <code>model_validator</code> methods let you encode
+important assumptions—such as uniqueness or sorting—and they raise explicit
+errors if those assumptions are violated. While this does not guarantee that all
+data is actually correct, it prevents many accidental errors and makes debugging
+significantly easier. By catching issues at the boundary, you gain confidence
+that the optimization logic operates on well-formed inputs.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>You do not need to use the same schema for the endpoint contract and the
+internal representation of the optimization model. Converting between
+different schemas is inexpensive compared to the computational cost of solving
+the model. If a different representation enables more efficient model
+construction, introduce an additional layer. Remember that the internal schema
+can be modified easily, but changes to the outward-facing schema must be
+handled carefully to avoid breaking existing interfaces.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="tabular-data"><a class="header" href="#tabular-data">Tabular Data</a></h3>
+<!-- Tabular data is common and very nice to work with, if it is clean -->
+<p>Many people, including myself, appreciate working with tables. In the chapter’s
+example project, we use a nested data structure. However, in many projects
+tabular data is entirely sufficient, and in such cases you should prefer this
+representation. In principle, any data structure can be expressed in tabular
+form, and most common databases, in particular relational databases accessed via
+SQL, are built around tables. Nevertheless, when extracting information requires
+complex joins or aggregations, you may need to either restructure your tables or
+adopt a more object-oriented format, for example by using Pydantic models as
+shown above. Since input data should not be modified during model construction,
+it is perfectly acceptable to employ both representations in parallel.</p>
+<p>If your data can be naturally and intuitively expressed in tabular form, then
+you should retain this representation. Python provides excellent libraries for
+working with tabular data, most notably <a href="https://pandas.pydata.org/">Pandas</a> and
+<a href="https://www.pola.rs/">Polars</a>. Pandas is the most widely used library for data
+analysis in Python, and it benefits from a rich ecosystem of extensions and
+integrations. However, it can exhibit performance limitations, particularly with
+large datasets. Polars is a newer library that is more performance-oriented.
+Since optimization problems typically involve much smaller datasets than those
+encountered in data analysis or machine learning, the widespread use and
+ecosystem of Pandas usually make it the more suitable choice.</p>
+<p>The major advantage of storing data in a Pandas DataFrame is the ability to
+perform aggregations, filtering, and transformations with a concise and
+expressive syntax. In addition, Pandas integrates well with visualization
+libraries such as <a href="https://matplotlib.org/">Matplotlib</a> and
+<a href="https://seaborn.pydata.org/">Seaborn</a>, which allow you to easily create
+informative visual representations of your data.</p>
+<p>Do you want to scale a column to the range [0, 1]? This requires only a single
+line of code:</p>
+<pre><code class="language-python">df['scaled_column'] = (df['column'] - df['column'].min()) / (df['column'].max() - df['column'].min())
+</code></pre>
+<p>Do you want to filter rows based on a condition? Again, this can be achieved in
+one line:</p>
+<pre><code class="language-python">filtered_df = df[df['column'] &gt; threshold]
+</code></pre>
+<p>CP-SAT also provides integration with Pandas, as demonstrated in the following
+knapsack example, where the values and weights of items are stored in a
+<code>DataFrame</code>:</p>
+<pre><code class="language-python">from ortools.sat.python import cp_model
+import pandas as pd
+
+# Example data: each row is an item with a weight and a value
+# In production, you would likely load this from a file or database,
+# which pandas has simple loaders for.
+df = pd.DataFrame(
+    data={
+        "weight": [2, 4, 3, 5, 1, 6, 2, 7, 3, 4],
+        "value": [10, 8, 7, 6, 5, 9, 4, 3, 2, 1],
+    },
+    index=["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"],
+)
+
+model = cp_model.CpModel()
+
+# Create a Boolean variable for each item (indexed by DataFrame index)
+x = model.new_bool_var_series("x", df.index)
+
+# Use Pandas vectorized operations to build constraints and objectives
+model.add((x @ df["weight"]) &lt;= 15)  # total weight limit
+model.maximize(x @ df["value"])      # maximize total value
+</code></pre>
+<p>Some constraints can also be conveniently added row by row. For example, suppose
+we have a set of prohibited pairs of items that cannot be selected together.
+Such restrictions can be represented naturally as a two-column table:</p>
+<pre><code class="language-python">prohibited_pairs_df = pd.DataFrame(
+    data={
+        "item1": ["A", "B", "C"],
+        "item2": ["D", "E", "F"],
+    }
+)
+
+# For each row, apply the corresponding constraint
+for _, row in prohibited_pairs_df.iterrows():
+    model.add(x[row["item1"]] + x[row["item2"]] &lt;= 1)
+</code></pre>
+<p>Suppose we have not only prohibited pairs of items but arbitrary sets of items
+that cannot be selected together. To express this structure in a classical
+tabular format, we would introduce a unique identifier for each set and a
+relation table that maps item identifiers to set identifiers. To build the
+constraints, we would first group the rows by set identifier, aggregate the
+corresponding item identifiers, and then add the constraint for each set. If
+this requirement constitutes only a small portion of the model, the tabular
+approach is acceptable. However, if the model relies on many such sets or lists,
+I recommend switching to a more object-oriented representation, as used in the
+nurse rostering problem in this chapter.</p>
+<p>When working with tabular data, it is still important to enforce a strict
+schema, as we did with the Pydantic models above. This can be achieved with
+libraries such as <a href="https://pandera.readthedocs.io/en/stable/">pandera</a>. For
+instance, we can require that the weights and values of the items are
+non-negative integers. Although this may appear trivial, errors can easily
+arise, for example when data is extracted from widely used Excel files somewhere
+in the processing pipeline.</p>
+<pre><code class="language-python">import pandas as pd
+import pandera.pandas as pa
+
+schema = pa.DataFrameSchema({
+    "weight": pa.Column(int, pa.Check.ge(0)),
+    "value": pa.Column(int, pa.Check.ge(0)),
+})
+
+validated_df = schema.validate(df)
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/book_platypus.webp" alt="book_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Princeton Consultants provide an excellent post on
+<a href="https://princetonoptimization.com/blog/rapid-optimization-model-development-python-and-pandas-7-steps/">Rapid Optimization Model Development with Python and pandas in 7 Steps</a>,
+which offers a more detailed discussion of the model-building process with
+Pandas. In my own work, I am often involved in projects where the data is more
+graph-like or hierarchical, in which case Pydantic tends to be a more natural
+representation for building optimization models. I explicitly added this
+subsection to emphasize that using nested data with Pydantic is not the only
+approach, and it is not always the best one. Ultimately, you should choose the
+representation that best matches your data and your team. If necessary, use
+multiple representations in parallel, as the additional memory overhead is
+usually negligible.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h2 id="solver-agnostic-validation"><a class="header" href="#solver-agnostic-validation">Solver-Agnostic Validation</a></h2>
+<!-- Writing validation functions early clarifies the constraints and enables TDD -->
+<p>With the data schemas defined, we can now implement validation functions that
+check whether a proposed solution satisfies all constraints. This is the first
+concrete step toward a test-driven workflow.</p>
+<!-- Emphasizes the value of validation for synchronization with stakeholders -->
+<p>These validation functions are solver-independent, meaning they do not rely on
+any specific algorithm or library like CP-SAT. This makes them ideal for
+communicating and verifying the specification with domain experts or clients. In
+fact, someone with only basic programming skills could review or even contribute
+to these checks, reducing misunderstandings about the problem’s requirements.</p>
+<!-- Clarifies that defining the objective function explicitly is a big step forward -->
+<p>In addition to feasibility, we also define the objective function here. That
+might seem unusual for validation logic, but it provides a clear and unambiguous
+specification of what we are trying to optimize. In practice, the objective
+function is often the most volatile part of the specification—frequently revised
+as new goals, costs, or incentives are introduced. By expressing it in code, we
+make it easier to reason about and iterate on collaboratively.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>Crafting an effective objective function requires experience. I have often
+observed less experienced practitioners reaching incorrect conclusions about
+its proper formulation. Common errors include unintentionally encoding parts
+of the objective as constraints or defining the objective in a way that allows
+undesirable trade-offs between its components. If a client provides an
+objective function, do not implement it blindly; instead, analyze it carefully
+before proceeding.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<!-- Summarizes the benefits -->
+<p>By writing these checks up front, we make the problem precise and executable.
+Even without an optimization engine, we already know how to distinguish valid
+from invalid solutions and how to compare two feasible solutions in terms of
+quality. This gives us a solid foundation for developing and testing
+optimization algorithms in the next steps. If we are lucky, we could even use it
+as a feedback loop for an AI assistant to code the solution for us, although my
+experiences with that have been mixed so far.</p>
+<p>The following Python module provides these validation checks and a function to
+compute the objective value:</p>
+<pre><code class="language-python">"""
+This module contains validation functions for nurse rostering solutions.
+It is solver and algorithm agnostic, meaning it can be used to validate solutions
+from any solver that produces a `NurseRosteringSolution` object. Just by providing
+such functions, you have taken a huge step toward computing a solution, as you now
+have a clean specification of what a valid and good solution looks like.
+"""
+
+from collections import defaultdict
+from .data_schema import NurseRosteringInstance, NurseRosteringSolution
+
+
+def assert_consistent_uids(
+    instance: NurseRosteringInstance, solution: NurseRosteringSolution
+):
+    """
+    Assert that all UIDs in the solution are part of the instance.
+    """
+    nurse_uids = {n.uid for n in instance.nurses}
+    shift_uids = {s.uid for s in instance.shifts}
+    for shift_uid, nurse_list in solution.nurses_at_shifts.items():
+        if shift_uid not in shift_uids:
+            raise AssertionError(f"Shift {shift_uid} is not present in the instance.")
+        for nurse_uid in nurse_list:
+            if nurse_uid not in nurse_uids:
+                raise AssertionError(
+                    f"Nurse {nurse_uid} is not present in the instance."
+                )
+
+
+def assert_no_blocked_shifts(
+    instance: NurseRosteringInstance, solution: NurseRosteringSolution
+):
+    """
+    Assert that no nurse is assigned to a blocked shift in the solution.
+    """
+    for nurse in instance.nurses:
+        for shift_uid in nurse.blocked_shifts:
+            if (
+                shift_uid in solution.nurses_at_shifts
+                and nurse.uid in solution.nurses_at_shifts[shift_uid]
+            ):
+                raise AssertionError(
+                    f"Nurse {nurse.uid} is assigned to blocked shift {shift_uid}."
+                )
+
+
+def assert_demand_satisfaction(
+    instance: NurseRosteringInstance, solution: NurseRosteringSolution
+):
+    """
+    Assert that each shift meets its nurse demand.
+    """
+    for shift in instance.shifts:
+        assigned = solution.nurses_at_shifts.get(shift.uid, [])
+        if len(assigned) &lt; shift.demand:
+            raise AssertionError(
+                f"Shift {shift.uid} demand not met: {len(assigned)}/{shift.demand} assigned."
+            )
+
+
+def assert_min_time_between_shifts(
+    instance: NurseRosteringInstance, solution: NurseRosteringSolution
+):
+    """
+    Assert that nurses are not assigned to shifts too close together.
+    """
+    shifts_by_uid = {s.uid: s for s in instance.shifts}
+    nurse_to_shifts = defaultdict(list)
+    for shift_uid, nurse_uids in solution.nurses_at_shifts.items():
+        for nurse_uid in nurse_uids:
+            nurse_to_shifts[nurse_uid].append(shifts_by_uid[shift_uid])
+    for nurse in instance.nurses:
+        assigned = sorted(nurse_to_shifts[nurse.uid], key=lambda s: s.start_time)
+        for a, b in zip(assigned, assigned[1:]):
+            if b.start_time &lt; a.end_time + nurse.min_time_between_shifts:
+                raise AssertionError(
+                    f"Nurse {nurse.uid} assigned to shifts {a.uid} and {b.uid} with insufficient rest."
+                )
+
+
+def objective_value(
+    instance: NurseRosteringInstance, solution: NurseRosteringSolution
+) -&gt; int:
+    """
+    Calculate the objective value of the solution based on the instance's preferences and staff assignments.
+    """
+    nurses_by_uid = {n.uid: n for n in instance.nurses}
+    obj_val = 0
+    for shift_uid, nurse_uids in solution.nurses_at_shifts.items():
+        for nurse_uid in nurse_uids:
+            nurse = nurses_by_uid[nurse_uid]
+            if shift_uid in nurse.preferred_shifts:
+                # Preferred shifts decrease the objective (we minimize).
+                obj_val -= nurse.preferred_shift_weight
+            if not nurse.staff:
+                # Non-staff nurses incur a penalty (they are more expensive).
+                obj_val += instance.staff_weight
+    return obj_val
+
+
+def assert_solution_is_feasible(
+    instance: NurseRosteringInstance,
+    solution: NurseRosteringSolution,
+    check_objective: bool = True,
+):
+    """
+    Run all standard feasibility checks.
+    """
+    assert_consistent_uids(instance, solution)
+    assert_no_blocked_shifts(instance, solution)
+    assert_demand_satisfaction(instance, solution)
+    assert_min_time_between_shifts(instance, solution)
+    if check_objective:
+        obj_val = objective_value(instance, solution)
+        if obj_val != solution.objective_value:
+            raise AssertionError(
+                f"Objective value mismatch: expected {obj_val}, got {solution.objective_value}."
+            )
+</code></pre>
+<!-- validation functions are solver-independent and prioritize clarity -->
+<p>The main advantage of these validation functions is that they are completely
+independent of any solver or optimization model. This means we do not need to
+optimize their performance—they are meant to be correct, clear, and easy to
+understand. Precise and informative error messages are essential, as these will
+guide you when tests fail.</p>
+<!-- validation is especially valuable for complex problems -->
+<p>For simple problems, this level of validation may appear excessive, especially
+since CP-SAT already uses a declarative modeling style. However, these functions
+provide an independent specification of the problem, which is valuable for
+catching misunderstandings and hidden assumptions early.</p>
+<!-- validation and CP-SAT complement each other -->
+<p>For more complex problems, these validation functions are often simpler and more
+intuitive than the corresponding CP-SAT constraints. For example, when enforcing
+minimum rest times between shifts, the validation logic directly checks for
+violations, whereas CP-SAT encodes permissible patterns of assignments. In that
+sense, validation and CP-SAT complement each other: one detects what is wrong,
+the other defines what is allowed.</p>
+<!-- allows you to completely change the optimization algorithm -->
+<p>Lastly, it is quite possible that a pure CP-SAT model will not scale
+sufficiently, despite all optimizations and you will have to decompose the
+problem. These validation functions would remain useful and safeguard you while,
+e.g., replacing the vanilla CP-SAT model with a large neighborhood search or a
+metaheuristic approach.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>You could also add unit tests for these validation functions to ensure that
+they raise the expected errors for invalid inputs. However, I would consider
+this unnecessary in most cases, as the complementary nature of validation
+functions and CP-SAT constraints will likely catch most inconsistencies. If a
+test fails, always verify whether the test itself might be incorrect.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h2 id="decision-variables"><a class="header" href="#decision-variables">Decision Variables</a></h2>
+<!-- Transition from specification to modeling -->
+<p>Up to this point, we have defined the <strong>parameters</strong> of the problem (through our
+Pydantic schemas) and created <strong>validation functions</strong> that serve as a
+solver-independent specification of the constraints and objectives. These
+validation functions essentially describe what a valid solution must look like
+and how we measure its quality.</p>
+<!-- Motivation for CP-SAT model -->
+<p>The next step is to turn this high-level specification into a formal
+optimization model using CP-SAT. To do so, we start by defining <strong>decision
+variables</strong>, which represent the core choices of our problem. For the nurse
+rostering problem, a natural decision variable is:</p>
+<blockquote>
+<p><strong>Is nurse \( i \) assigned to shift \( j \)?</strong></p>
+</blockquote>
+<p>This can be represented by a Boolean variable \( x_{i,j} \) that is true if nurse
+\( i \) works shift \( j \), and false otherwise.</p>
+<!-- Variable container as a design pattern -->
+<p>Instead of managing these variables as a raw two-dimensional array, we structure
+them using <strong>variable containers</strong>. For each nurse, we create a container that
+holds their assignment variables and provides useful methods for counting
+shifts, iterating over assignments, and extracting the solution. This approach
+keeps the model modular, makes constraints easier to implement, and supports
+reusability when we later add new constraints or objectives.</p>
+<pre><code class="language-python">"""
+This module provides a basic container to manage the variables for a single nurse in the nurse rostering problem.
+"""
+
+from collections.abc import Iterable
+from ortools.sat.python import cp_model
+from .data_schema import Nurse, Shift, ShiftUid
+
+
+class NurseDecisionVars:
+    """
+    A container to create and manage the decision variables for a single nurse.
+
+    Each nurse has one Boolean variable for each shift, indicating whether the nurse is assigned to that shift.
+    This class also provides helper methods to iterate over assignments and extract results.
+    """
+
+    def __init__(self, nurse: Nurse, shifts: list[Shift], model: cp_model.CpModel):
+        self.nurse = nurse
+        self.shifts = shifts
+        self.model = model
+        # Create one Boolean decision variable per shift for this nurse
+        self._x = {
+            shift.uid: model.new_bool_var(f"assign_{nurse.uid}_{shift.uid}")
+            for shift in shifts
+        }
+
+    def fix(self, shift_uid: ShiftUid, value: bool):
+        """
+        Fix the assignment variable for the given shift UID to a specific value (True or False).
+        Useful for setting hard constraints or testing the model.
+        """
+        if shift_uid not in self._x:
+            raise ValueError(
+                f"Shift UID {shift_uid} not found in nurse {self.nurse.uid} assignments."
+            )
+        self.model.add(self._x[shift_uid] == value)
+
+    def is_assigned_to(self, shift_uid: ShiftUid) -&gt; cp_model.BoolVarT:
+        """
+        Return the decision variable for the given shift UID.
+        This variable is True if the nurse is assigned to that shift, and False otherwise.
+        """
+        return self._x[shift_uid]
+
+    def iter_shifts(self) -&gt; Iterable[tuple[Shift, cp_model.BoolVarT]]:
+        """
+        Iterate over all (shift, variable) pairs for this nurse.
+        """
+        for shift in self.shifts:
+            yield shift, self.is_assigned_to(shift_uid=shift.uid)
+
+    def extract(self, solver: cp_model.CpSolver) -&gt; list[ShiftUid]:
+        """
+        Extract a list of shift UIDs that this nurse is assigned to in the solution.
+        """
+        return [shift_uid for shift_uid in self._x if solver.value(self._x[shift_uid])]
+</code></pre>
+<!-- Allows refactoring and performance hacks -->
+<p>By encapsulating the decision variables in this manner, the process of
+constructing constraints and objectives is simplified. Each constraint module
+can focus on a single nurse or a subset of shifts without dealing with the
+low-level details of variable creation or indexing. The behavior of the
+<code>NurseDecisionVars</code> class can later be modified, for example, to avoid creating
+variables for shifts irrelevant to a given nurse and instead return a constant
+<code>0</code> when such shifts are queried. These shifts can also be skipped in
+<code>iter_shifts</code> to improve loop efficiency. Such refactoring is straightforward
+with this container-based design but would be considerably more complex when
+using, for instance, a raw two-dimensional array.</p>
+<h2 id="modules"><a class="header" href="#modules">Modules</a></h2>
+<!-- Introduce modular design -->
+<p>Now that we have defined the decision variables, the next step is to translate
+the problem constraints and objectives into an optimization model. For the nurse
+rostering problem, we have multiple constraints that are logically independent.
+Instead of writing them directly into a monolithic solver script, we will
+implement each constraint or objective as a separate <strong>module</strong>.</p>
+<!-- Why modularity is valuable -->
+<p>This modular approach offers several benefits:</p>
+<ul>
+<li>It keeps the model organized and readable.</li>
+<li>Each module can be tested individually (aligned with our TDD approach).</li>
+<li>Adding, removing, or modifying a constraint or objective later becomes
+trivial—simply add or replace a module.</li>
+</ul>
+<!-- Abstract base class introduction -->
+<p>To ensure all modules follow the same structure, we define an <strong>abstract base
+class</strong> that specifies the interface for implementing constraints and
+objectives. This base class defines a single method, <code>build</code>, which applies the
+module’s constraints and optionally returns a sub-objective expression. These
+sub-objectives will later be combined to form the global objective function.</p>
+<!-- Linking to decision variables -->
+<p>The <code>build</code> method takes three arguments:</p>
+<ol>
+<li>The <strong>instance</strong>, which contains the problem parameters.</li>
+<li>The <strong>CP-SAT model</strong>, which we modify by adding constraints.</li>
+<li>A list of <strong>decision variable containers</strong> (one per nurse), which gives easy
+access to all variables related to that nurse.</li>
+</ol>
+<!-- Code explanation -->
+<p>Here is the abstract base class for all modules:</p>
+<pre><code class="language-python">import abc
+from ortools.sat.python import cp_model
+from .data_schema import NurseRosteringInstance
+from .nurse_vars import NurseDecisionVars
+
+
+class ShiftAssignmentModule(abc.ABC):
+    @abc.abstractmethod
+    def build(
+        self,
+        instance: NurseRosteringInstance,
+        model: cp_model.CpModel,
+        nurse_shift_vars: list[NurseDecisionVars],
+    ) -&gt; cp_model.LinearExprT:
+        """
+        Apply the constraints and return an optional sub-objective expression.
+        Subclasses must implement this method to define their specific constraints and objectives.
+        """
+        return 0
+</code></pre>
+<p>For testing, we will use a few auxiliary helper classes that significantly
+reduce boilerplate code when validating CP-SAT models. These helpers provide an
+intuitive way to assert whether a model is feasible or infeasible after
+constraints have been added.</p>
+<p>You can install these helpers via <code>pip install cpsat-utils</code>. <code>cpsat-utils</code> also
+provides piecewise linear and step function constraints for modeling non-linear
+relationships (see the <a href="advanced_modelling.html#04-modelling-pwl">advanced modeling chapter</a>).</p>
+<pre><code class="language-python">from cpsat_utils.testing import (
+    AssertModelFeasible,
+    AssertModelInfeasible,
+    assert_objective,
+)
+
+with AssertModelFeasible() as model:
+    # build a model that is supposed to be feasible
+    # if the model is infeasible, the context manager will raise an error
+
+with AssertModelInfeasible() as model:
+    # build a model that is supposed to be infeasible
+    # if the model is feasible, the context manager will raise an error
+
+# assert that the model is feasible and has the expected objective value
+assert_objective(model=model, expected=-1.0)
+</code></pre>
+<p>These helpers are particularly useful for <strong>test-driven development (TDD)</strong>
+because they keep the tests concise and focused on <strong>what should happen</strong>,
+rather than on the mechanics of solving and checking the model. By wrapping the
+solver logic inside a context manager, you avoid repetitive setup code and make
+tests easier to read and maintain.</p>
+<p>We will write tests using <a href="https://docs.pytest.org/en/stable/"><strong>pytest</strong></a>, a
+widely used testing framework for Python. With pytest, you simply write
+functions that start with <code>test_</code>, and the framework will automatically discover
+and execute them. To run all tests, just type <code>pytest</code> in your terminal, and it
+will find all test files (named either <code>test_*.py</code> or <code>*_test.py</code>) and run the
+contained tests.</p>
+<p>Here is a minimal example:</p>
+<pre><code class="language-python"># ./tests/test_example.py
+
+def test_example():
+    """
+    This is a simple example test that always fails.
+    Use it to verify that your testing framework is set up correctly.
+    """
+    assert False  # Make sure you get an error here to confirm the test framework is working.
+</code></pre>
+<p>In order to get some simple test data, we will also write some simple data
+generation functions.</p>
+<ol>
+<li><strong>create_shifts</strong>: Generates a list of shifts with consecutive start times.</li>
+<li><strong>create_nurse</strong>: Creates a nurse with a specified name and blocked shifts.</li>
+</ol>
+<p>The code is quite simple and you can find it below:</p>
+<details><summary>Click to expand the code for data generation</summary>
+<pre><code class="language-python"># ./tests/generate.py
+"""
+A simple utility to create shifts and nurses for testing purposes.
+"""
+
+from datetime import datetime, timedelta
+from nurserostering.data_schema import Shift, Nurse
+
+
+def create_shifts(k: int, week: int = 0, shift_length: int = 8) -&gt; list[Shift]:
+    """
+    Create a list of shifts for testing.
+    Each shift is named "Shift {i}" and has a start time and end time.
+    """
+    shifts = []
+    for i in range(k):
+        start_time = (
+            datetime(2025, 1, 1, 0, 0)
+            + timedelta(hours=i * shift_length)
+            + timedelta(days=week * 7)
+        )
+        end_time = (
+            datetime(2025, 1, 1, 0, 0)
+            + timedelta(hours=(i + 1) * shift_length)
+            + timedelta(days=week * 7)
+        )
+        shifts.append(
+            Shift(
+                name=f"Shift {i + 1}",
+                start_time=start_time,
+                end_time=end_time,
+                demand=2,
+            )
+        )
+    return shifts
+
+
+def create_nurse(
+    nurse_name: str = "Test Nurse",
+    preferred_shifts: set[int] | None = None,
+    blocked_shifts: set[int] | None = None,
+    staff: bool = True,
+    min_time_between_shifts: timedelta = timedelta(hours=8),
+) -&gt; Nurse:
+    """
+    Create a nurse with customizable attributes.
+    """
+    if preferred_shifts is None:
+        preferred_shifts = set()
+    if blocked_shifts is None:
+        blocked_shifts = set()
+    return Nurse(
+        name=nurse_name,
+        preferred_shifts=preferred_shifts,
+        blocked_shifts=blocked_shifts,
+        staff=staff,
+        min_time_between_shifts=min_time_between_shifts,
+    )
+</code></pre>
+</details>
+<h3 id="no-blocked-shifts"><a class="header" href="#no-blocked-shifts">No Blocked Shifts</a></h3>
+<p>When we begin implementing constraints, it is wise to start with the simplest
+rule possible. For our nurse rostering problem, one such rule is that <strong>a nurse
+cannot be assigned to a shift if they are explicitly blocked from working that
+shift.</strong> This models situations such as vacations, sick leave, or other forms of
+unavailability. If this constraint is violated, the schedule is invalid, no
+matter how good it is otherwise.</p>
+<p>We will now apply a test-driven approach to implement this constraint.</p>
+<h4 id="step-1-writing-the-first-test-trivial-feasibility"><a class="header" href="#step-1-writing-the-first-test-trivial-feasibility">Step 1: Writing the First Test (Trivial Feasibility)</a></h4>
+<p>Our first test checks the trivial case: a nurse with <strong>no blocked shifts</strong>
+should not cause any infeasibility. We do not even need to fix any assignments
+in this case. The purpose is to verify that the model remains valid when there
+are no constraints to enforce.</p>
+<pre><code class="language-python">def test_no_blocked_shifts_trivial():
+    """
+    A nurse with no blocked shifts should always lead to a feasible model.
+    """
+    shifts = create_shifts(2)  # two consecutive shifts
+    nurse = create_nurse("Nurse A", blocked_shifts=set())
+    instance = NurseRosteringInstance(nurses=[nurse], shifts=shifts)
+
+    with AssertModelFeasible() as model:
+        nurse_vars = NurseDecisionVars(nurse, shifts, model)
+        NoBlockedShiftsModule().build(instance, model, [nurse_vars])
+</code></pre>
+<p>This test will of course fail because we have not yet implemented the
+<code>NoBlockedShiftsModule</code>. Let us do that next.</p>
+<pre><code class="language-python">class NoBlockedShiftsModule(ShiftAssignmentModule):
+    """
+    Prohibit assignment to blocked shifts.
+    """
+
+    def build(
+        self,
+        instance: NurseRosteringInstance,
+        model: cp_model.CpModel,
+        nurse_shift_vars: list[NurseDecisionVars],
+    ) -&gt; cp_model.LinearExprT:
+        # TODO
+        return 0
+</code></pre>
+<p>Now it should pass, as we actually do not enforce any constraints yet. Let us
+create a second test that will check that we cannot assign a nurse to a shift
+they are blocked from.</p>
+<h4 id="step-2-testing-infeasibility-for-blocked-shifts"><a class="header" href="#step-2-testing-infeasibility-for-blocked-shifts">Step 2: Testing Infeasibility for Blocked Shifts</a></h4>
+<p>If a nurse is <strong>blocked from working a shift</strong> but we force them to be assigned
+to it, the model should become infeasible. This confirms that our constraint
+actually prevents invalid assignments.</p>
+<pre><code class="language-python">def test_no_blocked_shifts_infeasible():
+    """
+    The model should be infeasible if we assign a nurse to a blocked shift.
+    """
+    shifts = create_shifts(2)
+    nurse = create_nurse("Nurse A", blocked_shifts={shifts[0].uid})
+    instance = NurseRosteringInstance(nurses=[nurse], shifts=shifts)
+
+    with AssertModelInfeasible() as model:
+        nurse_vars = NurseDecisionVars(nurse, shifts, model)
+        NoBlockedShiftsModule().build(instance, model, [nurse_vars])
+        nurse_vars.fix(shifts[0].uid, True)  # Force assignment to a blocked shift
+</code></pre>
+<p>This test should now fail, as we have not yet implemented the logic to enforce
+the blocked shifts constraint. Let us implement the logic in the
+<code>NoBlockedShiftsModule</code>.</p>
+<pre><code class="language-python">class NoBlockedShiftsModule(ShiftAssignmentModule):
+    """
+    Prohibit assignment to blocked shifts.
+    """
+
+    def enforce_for_nurse(self, model: cp_model.CpModel, nurse_x: NurseDecisionVars):
+        for shift_uid in nurse_x.nurse.blocked_shifts:
+            # Prohibit assignment to blocked shifts
+            model.add(nurse_x.is_assigned_to(shift_uid=shift_uid) == 0)
+
+    def build(
+        self,
+        instance: NurseRosteringInstance,
+        model: cp_model.CpModel,
+        nurse_shift_vars: list[NurseDecisionVars],
+    ) -&gt; cp_model.LinearExprT:
+        for nurse_x in nurse_shift_vars:
+            self.enforce_for_nurse(model, nurse_x)
+        return 0  # no objective contribution
+</code></pre>
+<h4 id="step-3-testing-feasibility-on-non-blocked-shifts"><a class="header" href="#step-3-testing-feasibility-on-non-blocked-shifts">Step 3: Testing Feasibility on Non-Blocked Shifts</a></h4>
+<p>Finally, we check that a nurse can still work on <strong>other, non-blocked shifts</strong>.
+Here we assign the nurse to a shift that is allowed, and we expect the model to
+remain feasible.</p>
+<pre><code class="language-python">def test_no_blocked_shifts_feasible():
+    """
+    A nurse assigned to a non-blocked shift should remain feasible.
+    """
+    shifts = create_shifts(2)
+    nurse = create_nurse("Nurse A", blocked_shifts={shifts[0].uid})
+    instance = NurseRosteringInstance(nurses=[nurse], shifts=shifts)
+
+    with AssertModelFeasible() as model:
+        nurse_vars = NurseDecisionVars(nurse, shifts, model)
+        NoBlockedShiftsModule().build(instance, model, [nurse_vars])
+        nurse_vars.fix(shifts[1].uid, True)  # Assign allowed shift
+</code></pre>
+<p>Our <code>NoBlockedShiftsModule</code> should cover that case as well. In the following
+modules, we will not perform the TDD cycle in detail, but we will still describe
+the key tests and the implementation of each module. This will keep the focus on
+the constraints and objectives rather than the testing mechanics.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>How do you find good test cases? A good rule of thumb is to start with simple
+cases that cover the basic functionality. Then add edge cases from both sides:
+create one case that is right on the edge of feasibility, and another that is
+just outside it. Any scenario that could be off by one is an excellent
+candidate for an edge case.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h3 id="minimum-off-time"><a class="header" href="#minimum-off-time">Minimum Off Time</a></h3>
+<p>The <strong>minimum off time constraint</strong> enforces that a nurse cannot work two shifts
+that are too close together. Formally, for each nurse and for every pair of
+shifts, if the time between the end of one shift and the start of the next is
+less than the required rest period, both cannot be assigned to the nurse.</p>
+<h4 id="key-tests"><a class="header" href="#key-tests">Key Tests</a></h4>
+<p>To verify this constraint, we first test with simple assignment patterns:</p>
+<ul>
+<li><code>[None, True, True, None]</code>: infeasible (two consecutive shifts without rest).</li>
+<li><code>[True, False, True]</code>: feasible if the gap is long enough.</li>
+<li><code>[True, True]</code>: infeasible if two consecutive shifts overlap or violate the
+minimum rest.</li>
+</ul>
+<p>Using a helper function, we can easily run these tests with different
+parameters:</p>
+<pre><code class="language-python">def run_min_rest_test(
+    assignments: list[bool|None],
+    expected_feasible: bool,
+    shift_length: int = 8,
+    min_time_in_between: timedelta = timedelta(hours=16),
+):
+    shifts = create_shifts(len(assignments), shift_length=shift_length)
+    nurse = create_nurse("Nurse A", min_time_between_shifts=min_time_in_between)
+    instance = NurseRosteringInstance(nurses=[nurse], shifts=shifts)
+
+    context = AssertModelFeasible() if expected_feasible else AssertModelInfeasible()
+    with context as model:
+        nurse_vars = NurseDecisionVars(nurse, shifts, model)
+        MinTimeBetweenShifts().build(instance, model, [nurse_vars])
+        for s, assign in zip(shifts, assignments):
+            if assign is None:
+                continue  # skip free assignments
+            nurse_vars.fix(s.uid, assign)
+</code></pre>
+<p>The individual tests can then be defined as follows:</p>
+<pre><code class="language-python">def test_min_time_between_shifts_infeasible_pattern():
+    run_min_rest_test(
+        assignments=[None, True, True, None],
+        expected_feasible=False,
+        shift_length=8,
+        min_time_in_between=timedelta(hours=8),
+    )
+</code></pre>
+<pre><code class="language-python">def test_min_time_between_shifts_feasible_pattern():
+    run_min_rest_test(
+        assignments=[True, False, True],
+        expected_feasible=True,
+        shift_length=8,
+        min_time_in_between=timedelta(hours=8),
+    )
+</code></pre>
+<p>Additional test cases (e.g., single-shift, all-false, and variable-length gaps)
+are available in the full test file but omitted here for clarity.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/warning_platypus.webp" alt="warning_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>For testing feasibility, you should fix as many assignments as possible, as
+each fixed assignment makes it harder for the solver to maneuver around the
+constraints. For testing infeasibility, you should fix as few assignments as
+necessary, allowing the solver enough freedom to explore potential ways of
+circumventing the constraints.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h4 id="implementation"><a class="header" href="#implementation">Implementation</a></h4>
+<p>For the implementation, we find for each shift of a nurse all subsequent shifts
+that would violate the minimum rest time if both were assigned. If the first
+shift is assigned, then none of these subsequent shifts can be assigned. Here we
+can optimize the model building by leveraging the fact that the shifts are
+sorted by start time.</p>
+<p>A simpler, but less efficient, implementation would check all pairs of shifts
+for each nurse, and enforce that only one of them can be assigned.</p>
+<pre><code class="language-python">class MinTimeBetweenShifts(ShiftAssignmentModule):
+    def enforce_for_nurse(self, model: cp_model.CpModel, nurse_x: NurseDecisionVars):
+        min_time_between_shifts = nurse_x.nurse.min_time_between_shifts
+        for i in range(len(nurse_x.shifts) - 1):
+            shift_i = nurse_x.shifts[i]
+            colliding: list[Shift] = []  # shifts that are too close to shift_i
+            for j in range(i + 1, len(nurse_x.shifts)):
+                shift_j = nurse_x.shifts[j]
+                if shift_i.end_time + min_time_between_shifts &lt;= shift_j.start_time:
+                    # Since shifts are sorted by start time, if the current shift_j starts
+                    # after the required rest period, all subsequent shifts will also be valid.
+                    # Therefore, we can safely break here to avoid unnecessary checks.
+                    break
+                colliding.append(shift_j)
+            if colliding:
+                # if there are shifts that are too close to shift_i,
+                # prevent their assignment if shift_i is assigned
+                shift_i_selected = nurse_x.is_assigned_to(shift_i.uid)
+                no_colliding_selected = (
+                    sum(nurse_x.is_assigned_to(s.uid) for s in colliding) == 0
+                )
+                model.add(no_colliding_selected).only_enforce_if(shift_i_selected)
+
+    def build(self, instance, model, nurse_shift_vars):
+        """
+        Enforce minimum rest time between any two shifts for a nurse.
+        """
+        for nv in nurse_shift_vars:
+            self.enforce_for_nurse(model, nv)
+        return 0  # no objective contribution
+</code></pre>
+<h3 id="demand-satisfaction"><a class="header" href="#demand-satisfaction">Demand Satisfaction</a></h3>
+<p>In the real world, every shift requires a minimum number of nurses to ensure
+safe and efficient operations. This requirement is captured as the <strong>demand</strong> of
+the shift. The demand satisfaction constraint enforces that each shift is
+assigned at least as many nurses as its demand specifies.</p>
+<p>To verify this behavior, we use simple tests. In the first test, we create one
+shift with a demand of 2 and two available nurses, which is feasible. In the
+second test, we block the assignment of one of the nurses, which violates the
+demand requirement and should make the model infeasible.</p>
+<pre><code class="language-python">from nurserostering.modules import DemandSatisfactionModule
+from nurserostering.nurse_vars import NurseDecisionVars
+from cpsat_utils.testing import AssertModelFeasible, AssertModelInfeasible
+from generate import create_shifts, create_nurse
+from nurserostering.data_schema import NurseRosteringInstance
+
+def test_demand_satisfaction_met():
+    shifts = create_shifts(1)
+    shifts[0].demand = 2
+    nurse1 = create_nurse("N1")
+    nurse2 = create_nurse("N2")
+    instance = NurseRosteringInstance(nurses=[nurse1, nurse2], shifts=shifts)
+
+    with AssertModelFeasible() as model:
+        nurse_vars1 = NurseDecisionVars(nurse1, shifts, model)
+        nurse_vars2 = NurseDecisionVars(nurse2, shifts, model)
+        DemandSatisfactionModule().build(instance, model, [nurse_vars1, nurse_vars2])
+
+
+def test_demand_satisfaction_understaffed():
+    shifts = create_shifts(1)
+    shifts[0].demand = 2
+    nurse1 = create_nurse("N1")
+    nurse2 = create_nurse("N2")
+    instance = NurseRosteringInstance(nurses=[nurse1, nurse2], shifts=shifts)
+
+    with AssertModelInfeasible() as model:
+        nurse_vars1 = NurseDecisionVars(nurse1, shifts, model)
+        nurse_vars2 = NurseDecisionVars(nurse2, shifts, model)
+        DemandSatisfactionModule().build(instance, model, [nurse_vars1, nurse_vars2])
+        nurse_vars2.fix(shifts[0].uid, False)
+</code></pre>
+<p>The corresponding implementation of the constraint is equally straightforward:
+we simply add a constraint that the total number of assigned nurses for a shift
+must be at least the shift’s demand.</p>
+<pre><code class="language-python">class DemandSatisfactionModule(ShiftAssignmentModule):
+    """
+    Ensure each shift meets its demand.
+    """
+    def build(
+        self,
+        instance: NurseRosteringInstance,
+        model: cp_model.CpModel,
+        nurse_shift_vars: list[NurseDecisionVars],
+    ) -&gt; cp_model.LinearExprT:
+        for shift in instance.shifts:
+            assigned_nurses = [
+                nurse.is_assigned_to(shift_uid=shift.uid)
+                for nurse in nurse_shift_vars
+                if shift.uid in nurse._x
+            ]
+            model.add(sum(assigned_nurses) &gt;= shift.demand)
+        return 0
+</code></pre>
+<h3 id="prefer-staff"><a class="header" href="#prefer-staff">Prefer Staff</a></h3>
+<p>While the previous modules defined hard constraints that must be satisfied, this
+module introduces a <strong>soft constraint</strong>. We prefer to assign internal staff
+nurses over contractors, as contractors may be more expensive or less desirable
+for other reasons. Instead of enforcing this rule strictly, we <strong>penalize</strong> the
+use of contractors in the objective function. This way, the solver will try to
+minimize the number of contractor assignments while still satisfying all hard
+constraints.</p>
+<p><strong>Example Test:</strong></p>
+<pre><code class="language-python">from nurserostering.modules import PreferStaffModule, DemandSatisfactionModule
+from cpsat_utils.testing import assert_objective
+from generate import create_shifts, create_nurse
+
+from nurserostering.nurse_vars import NurseDecisionVars
+from nurserostering.data_schema import NurseRosteringInstance
+from ortools.sat.python import cp_model
+
+
+def test_prefer_staff_module():
+    """
+    Prefer assigning the staff nurse (objective = 0).
+    """
+    shifts = create_shifts(1)
+    shifts[0].demand = 1
+
+    staff = create_nurse("Staff", staff=True)
+    contractor = create_nurse("Contractor", staff=False)
+    instance = NurseRosteringInstance(nurses=[staff, contractor], shifts=shifts)
+
+    model = cp_model.CpModel()
+    vars_staff = NurseDecisionVars(staff, shifts, model)
+    vars_contractor = NurseDecisionVars(contractor, shifts, model)
+    solver = cp_model.CpSolver()
+    staff_mod = PreferStaffModule()
+
+    DemandSatisfactionModule().build(instance, model, [vars_staff, vars_contractor])
+    model.minimize(staff_mod.build(instance, model, [vars_staff, vars_contractor]))
+
+    assert_objective(model=model, solver=solver, expected=0.0)
+    assert solver.value(vars_staff.is_assigned_to(shifts[0].uid)) == 1
+    assert solver.value(vars_contractor.is_assigned_to(shifts[0].uid)) == 0
+</code></pre>
+<p><strong>Implementation:</strong></p>
+<pre><code class="language-python">class PreferStaffModule(ShiftAssignmentModule):
+    def build(
+        self,
+        instance: NurseRosteringInstance,
+        model: cp_model.CpModel,
+        nurse_shift_vars: list[NurseDecisionVars],
+    ) -&gt; cp_model.LinearExprT:
+        """
+        Penalize use of non-staff (contract) nurses in the objective.
+        """
+        expr = 0
+        for nv in nurse_shift_vars:
+            if not nv.nurse.staff:
+                for uid in nv._x:
+                    expr += instance.staff_weight * nv.is_assigned_to(uid)
+        return expr
+</code></pre>
+<h3 id="preferences-objective"><a class="header" href="#preferences-objective">Preferences Objective</a></h3>
+<p>While many of the previous modules focused on enforcing constraints,
+<code>MaximizePreferences</code> is different: it defines what we actually want to
+optimize. Nurses often have preferences for specific shifts—perhaps due to
+personal schedules, skill matching, or desired working hours. A good schedule
+should take these preferences into account as much as possible.</p>
+<p>The <code>MaximizePreferences</code> module encodes this by assigning a <strong>negative
+contribution</strong> (a reward) to the objective function whenever a nurse is assigned
+to one of their preferred shifts. As our interface will minimize by default, we
+negate the weight so that preferred assignments reduce the total objective
+value. Note that we could have easily specified that the expression returned by
+<code>build</code> should be maximized.</p>
+<p>This module is therefore not a soft constraint but a <strong>true objective</strong>: among
+all feasible schedules, it guides the solver to find one that maximizes nurse
+satisfaction.</p>
+<p><strong>Example Test:</strong></p>
+<pre><code class="language-python">from nurserostering.modules import MaximizePreferences, DemandSatisfactionModule
+from cpsat_utils.testing import assert_objective
+from generate import create_shifts, create_nurse
+
+from nurserostering.nurse_vars import NurseDecisionVars
+from nurserostering.data_schema import NurseRosteringInstance
+
+from ortools.sat.python import cp_model
+
+
+def test_maximize_preferences_module():
+    """
+    Prefer assigning the nurse to their preferred shift (objective = -1).
+    """
+    shifts = create_shifts(1)
+    shifts[0].demand = 1
+
+    nurse = create_nurse("Preferred Nurse", preferred_shifts={shifts[0].uid})
+    instance = NurseRosteringInstance(nurses=[nurse], shifts=shifts)
+
+    model = cp_model.CpModel()
+    nurse_vars = NurseDecisionVars(nurse, shifts, model)
+    solver = cp_model.CpSolver()
+    pref_mod = MaximizePreferences()
+
+    DemandSatisfactionModule().build(instance, model, [nurse_vars])
+    model.minimize(pref_mod.build(instance, model, [nurse_vars]))
+
+    assert_objective(model=model, solver=solver, expected=-1.0)
+    assert (
+        solver.value(nurse_vars.is_assigned_to(shifts[0].uid)) == 1
+    ), "Nurse should be assigned to their preferred shift"
+</code></pre>
+<p><strong>Implementation:</strong></p>
+<pre><code class="language-python">class MaximizePreferences(ShiftAssignmentModule):
+    def build(
+        self,
+        instance: NurseRosteringInstance,
+        model: cp_model.CpModel,
+        nurse_shift_vars: list[NurseDecisionVars],
+    ) -&gt; cp_model.LinearExprT:
+        """
+        Reward assignments that match nurse preferences by reducing the objective value.
+        """
+        expr = 0
+        for nv in nurse_shift_vars:
+            for uid in nv.nurse.preferred_shifts:
+                expr += -nv.nurse.preferred_shift_weight * nv.is_assigned_to(uid)
+        return expr
+</code></pre>
+<h2 id="full-solver"><a class="header" href="#full-solver">Full Solver</a></h2>
+<!-- Introduces the solver class as the orchestration of all modules -->
+<p>At this point, we have implemented all the necessary modules: the constraints,
+soft constraints, and objectives. The next step is to combine these components
+into a complete optimization model. The <code>NurseRosteringModel</code> class is
+responsible for orchestrating all modules, building the CP-SAT model, and
+extracting the solution.</p>
+<pre><code class="language-python">from ortools.sat.python import cp_model
+from .nurse_vars import NurseDecisionVars
+from .data_schema import NurseRosteringInstance, NurseRosteringSolution
+from .modules import (
+    ShiftAssignmentModule,
+    NoBlockedShiftsModule,
+    DemandSatisfactionModule,
+    MinTimeBetweenShifts,
+    MaximizePreferences,
+    PreferStaffModule,
+)
+
+
+class NurseRosteringModel:
+    """
+    A compact and extensible solver for the nurse rostering problem using CP-SAT.
+    """
+
+    def __init__(
+        self, instance: NurseRosteringInstance, model: cp_model.CpModel | None = None
+    ):
+        self.instance = instance
+        self.model = model or cp_model.CpModel()
+        self.nurse_vars = [
+            NurseDecisionVars(nurse, instance.shifts, self.model)
+            for nurse in instance.nurses
+        ]
+
+        self.modules: list[ShiftAssignmentModule] = [
+            NoBlockedShiftsModule(),
+            DemandSatisfactionModule(),
+            MinTimeBetweenShifts(),
+            MaximizePreferences(),
+            PreferStaffModule(),
+        ]
+
+        objective = sum(
+            module.build(instance, self.model, self.nurse_vars)  # type: ignore
+            for module in self.modules
+        )
+        self.model.minimize(objective)
+
+    def solve(
+        self,
+        log_search_progress: bool = True,
+        max_time_in_seconds: float = 60.0,
+        **solver_params,
+    ) -&gt; NurseRosteringSolution:
+        solver = cp_model.CpSolver()
+        solver.parameters.log_search_progress = log_search_progress
+        solver.parameters.max_time_in_seconds = max_time_in_seconds
+        for key, value in solver_params.items():
+            setattr(solver.parameters, key, value)
+
+        status = solver.solve(self.model)
+        if status == cp_model.INFEASIBLE:
+            raise ValueError("The model is infeasible.")
+        elif status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            raise ValueError("Solver failed to find a feasible solution.")
+
+        nurses_at_shifts = {}
+        for nurse_model in self.nurse_vars:
+            for shift_uid in nurse_model.extract(solver):
+                nurses_at_shifts.setdefault(shift_uid, []).append(nurse_model.nurse.uid)
+
+        return NurseRosteringSolution(
+            nurses_at_shifts=nurses_at_shifts,
+            objective_value=round(solver.objective_value),
+        )
+</code></pre>
+<!-- Introduces the example test instance -->
+<p>To demonstrate the full workflow, we can test the solver with a small but
+non-trivial instance. The following test sets up 7 days with 3 shifts per day
+(morning, day, and night), resulting in 21 shifts. The nurses have a mix of
+preferences, blocked shifts, and max shift limits, creating an interesting
+scheduling challenge.</p>
+<pre><code class="language-python">def test_fixed_instance():
+    base_date = datetime(2025, 1, 1)
+    shift_length = 8
+    shifts = []
+
+    # 7 days, 3 shifts/day = 21 shifts
+    for day in range(7):
+        for idx, hour in enumerate([0, 8, 16]):  # Morning, Day, Night
+            start = base_date + timedelta(days=day, hours=hour)
+            end = start + timedelta(hours=shift_length)
+            shifts.append(
+                Shift(
+                    name=f"Day {day+1} Shift {idx+1}",
+                    start_time=start,
+                    end_time=end,
+                    demand=2 if hour == 8 else 1,  # Higher demand for day shifts
+                )
+            )
+
+    # Total demand: 7*2 (day) + 7*1 (morning) + 7*1 (night) = 28 + 7 + 7 = 42 shifts needed
+
+    nurses = [
+        Nurse(
+            name="Alice (prefers mornings, no Sundays)",
+            preferred_shifts={s.uid for s in shifts if s.start_time.hour == 0},
+            blocked_shifts={s.uid for s in shifts if s.start_time.weekday() == 6},
+            staff=True,
+            min_time_between_shifts=timedelta(hours=10),
+            preferred_shift_weight=3,
+        ),
+        Nurse(
+            name="Bob (prefers nights)",
+            preferred_shifts={s.uid for s in shifts if s.start_time.hour == 16},
+            blocked_shifts=set(),
+            staff=True,
+            min_time_between_shifts=timedelta(hours=10),
+            preferred_shift_weight=3,
+        ),
+        Nurse(
+            name="Clara (prefers weekends, blocks weekdays)",
+            preferred_shifts={
+                s.uid for s in shifts if s.start_time.weekday() in {5, 6}
+            },
+            blocked_shifts={s.uid for s in shifts if s.start_time.weekday() &lt; 5},
+            staff=True,
+            min_time_between_shifts=timedelta(hours=10),
+            preferred_shift_weight=2,
+        ),
+        Nurse(
+            name="Dan (no preferences)",
+            preferred_shifts=set(),
+            blocked_shifts=set(),
+            staff=True,
+            min_time_between_shifts=timedelta(hours=8),
+            preferred_shift_weight=1,
+        ),
+        Nurse(
+            name="Eve (contractor, prefers day shifts)",
+            preferred_shifts={s.uid for s in shifts if s.start_time.hour == 8},
+            blocked_shifts=set(),
+            staff=False,
+            min_time_between_shifts=timedelta(hours=10),
+            preferred_shift_weight=2,
+        ),
+        Nurse(
+            name="Frank (prefers day shifts)",
+            preferred_shifts={s.uid for s in shifts if s.start_time.hour == 8},
+            blocked_shifts=set(),
+            staff=True,
+            min_time_between_shifts=timedelta(hours=10),
+            preferred_shift_weight=2,
+        ),
+        Nurse(
+            name="Grace (prefers mornings)",
+            preferred_shifts={s.uid for s in shifts if s.start_time.hour == 0},
+            blocked_shifts=set(),
+            staff=True,
+            min_time_between_shifts=timedelta(hours=10),
+            preferred_shift_weight=3,
+        ),
+        Nurse(
+            name="Heidi (contractor, no preferences)",
+            preferred_shifts=set(),
+            blocked_shifts=set(),
+            staff=False,
+            min_time_between_shifts=timedelta(hours=8),
+            preferred_shift_weight=1,
+        ),
+    ]
+
+    instance = NurseRosteringInstance(
+        nurses=nurses, shifts=sorted(shifts, key=lambda s: s.start_time), staff_weight=2
+    )
+
+    model = NurseRosteringModel(instance)
+    solution = model.solve()
+    assert solution is not None, "The solution should not be None"
+    assert_solution_is_feasible(instance, solution)
+</code></pre>
+<h4 id="nurses"><a class="header" href="#nurses">Nurses</a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Name &amp; Description</th><th>Staff/Contractor</th><th>Min Rest</th><th>Preferences</th><th>Blocked Shifts</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Alice</strong> (prefers mornings, no Sundays)</td><td>Staff</td><td>≥ 10h</td><td>7 shifts (weight 3)</td><td>3 shifts</td></tr>
+<tr><td><strong>Bob</strong> (prefers nights)</td><td>Staff</td><td>≥ 10h</td><td>7 shifts (weight 3)</td><td>—</td></tr>
+<tr><td><strong>Clara</strong> (prefers weekends, blocks weekdays)</td><td>Staff</td><td>≥ 10h</td><td>6 shifts (weight 2)</td><td>15 shifts</td></tr>
+<tr><td><strong>Dan</strong> (no preferences)</td><td>Staff</td><td>≥ 8h</td><td>—</td><td>—</td></tr>
+<tr><td><strong>Eve</strong> (contractor, prefers day shifts)</td><td>Contractor</td><td>≥ 10h</td><td>7 shifts (weight 2)</td><td>—</td></tr>
+<tr><td><strong>Frank</strong> (prefers day shifts)</td><td>Staff</td><td>≥ 10h</td><td>7 shifts (weight 2)</td><td>—</td></tr>
+<tr><td><strong>Grace</strong> (prefers mornings)</td><td>Staff</td><td>≥ 10h</td><td>7 shifts (weight 3)</td><td>—</td></tr>
+<tr><td><strong>Heidi</strong> (contractor, no preferences)</td><td>Contractor</td><td>≥ 8h</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="shift-coverage"><a class="header" href="#shift-coverage">Shift Coverage</a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Day</th><th>Morning (S1)</th><th>Day (S2)</th><th>Night (S3)</th></tr>
+</thead>
+<tbody>
+<tr><td>D1</td><td>Alice, Grace</td><td>Dan, Frank</td><td>Bob</td></tr>
+<tr><td>D2</td><td>Alice, Grace</td><td>Dan, Frank</td><td>Bob</td></tr>
+<tr><td>D3</td><td>Alice, Grace</td><td>Eve, Frank</td><td>Bob</td></tr>
+<tr><td>D4</td><td>Alice, Clara, Grace</td><td>Dan, Frank</td><td>Bob</td></tr>
+<tr><td>D5</td><td>Clara, Grace</td><td>Eve, Frank</td><td>Bob</td></tr>
+<tr><td>D6</td><td>Alice, Grace</td><td>Eve, Frank</td><td>Bob</td></tr>
+<tr><td>D7</td><td>Alice, Grace</td><td>Dan, Frank</td><td>Bob</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="automatic-test-extraction-from-production"><a class="header" href="#automatic-test-extraction-from-production">Automatic Test Extraction from Production</a></h2>
+<p>Because we use pydantic for input and output, serializing test cases from
+production is straightforward. You can save instances and solutions to JSON and
+re-load them later for regression tests.</p>
+<pre><code class="language-python"># export instance and solution to JSON
+with open("instance.json", "w") as f:
+    f.write(instance.model_dump_json())
+with open("solution.json", "w") as f:
+    f.write(solution.model_dump_json())
+</code></pre>
+<p>You can then load these files in your tests:</p>
+<pre><code class="language-python">from nurserostering.data_schema import NurseRosteringInstance, NurseRosteringSolution
+
+def test_load_instance_and_solution():
+    with open("instance.json", "r") as f:
+        instance = NurseRosteringInstance.model_validate_json(f.read())
+    with open("solution.json", "r") as f:
+        solution = NurseRosteringSolution.model_validate_json(f.read())
+
+    assert instance is not None, "Instance should not be None"
+    assert solution is not None, "Solution should not be None"
+    # should still be feasible
+    assert_solution_is_feasible(instance, solution)
+
+    # reoptimize the solution
+    model = NurseRosteringModel(instance)
+    new_solution = model.solve(max_time_in_seconds=10.0)
+    assert new_solution is not None, "New solution should not be None"
+    assert_solution_is_feasible(instance, new_solution)
+    assert new_solution.objective_value == solution.objective_value, "Objective value should match"
+</code></pre>
+<p>Actually, you can also just dump them into a folder and then make the test
+iterate over all the files in that folder. Instead of just writing the objective
+value into the solution, you could also add the time it took to solve the
+instance, which can be useful for performance testing. With a bunch of such
+files collected, you could then start to refactor and optimize your code, with a
+minimum of regression risk in correctness or performance. However, keep in mind
+that the performance of CP-SAT (and other such solvers) can vary between runs,
+so do not be too strict with the performance tests.</p>
+<p>Instead of relying solely on historical data for testing, you can <strong>shadow</strong>
+your production model with a development or experimental model. This approach
+allows you not only to verify correctness but also to directly compare the
+performance of both models, providing strong confidence that your modifications
+enhance the model without disrupting production. If you already have a
+monitoring tool in place, integrating <em>shadow solutions</em> is likely
+straightforward. This technique is so popular that
+<a href="https://www.nextmv.io/docs/using-nextmv/experiments/shadow">nextmv</a> offers
+built-in support for it.</p>
+<h2 id="property-based-testing"><a class="header" href="#property-based-testing">Property-based Testing</a></h2>
+<p>As a final point, I briefly discuss property-based testing. Richard Oberdieck, a
+senior optimizer with expertise in testing, favors this approach and considers
+unit-based testing less suitable for his purposes. He argues that optimization
+models are difficult to decompose and that testing individual equations has
+limited value.</p>
+<p>The problem in this chapter has been deliberately simplified. In typical
+projects, my unit tests target constraints or modules that consist of sets of
+lower-level constraints and equations. Many of the tests presented here are
+indeed excessive for the simplified setting.</p>
+<p>These observations underscore that no single workflow fits all applications; you
+should not force my personal style onto your needs. I also vary my approach
+substantially depending on the problem and context. Property-based testing may
+be a strong fit for your needs; therefore, I now briefly outline its core ideas.</p>
+<p>Property-based testing is a methodology in which you specify general properties
+that your code must satisfy and then rely on a tool to automatically generate a
+wide range of test cases to verify these properties. This approach is
+particularly valuable for optimization problems, where the solution space is
+large and complex. Conceptually, it resembles automated sampling of possible
+inputs and checking whether the corresponding outputs fulfill the required
+criteria.</p>
+<p>Unlike naive random testing, libraries such as Hypothesis use <em>strategies</em> to
+systematically generate inputs and, if a failure occurs, they attempt to
+<strong>shrink</strong> the failing case to a minimal counterexample. Hypothesis also stores
+examples so that failures can be reproduced deterministically.</p>
+<p>If, like me, you were initially taught that tests should be deterministic, this
+may appear unsettling. However, in practice you only need to encounter a bug
+once; afterward, you can add a deterministic regression test to ensure it does
+not reoccur. When you are uncertain which edge cases to test, property-based
+testing provides an effective way to uncover them.</p>
+<p>One widely used Python library for property-based testing is
+<a href="https://hypothesis.readthedocs.io/en/latest/">Hypothesis</a>. It enables you to
+define strategies for generating test data and then automatically executes your
+tests with a diverse set of inputs.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 85%;">
+<p>A clear and engaging introduction to property-based testing with
+Hypothesis is provided in this
+<a href="https://www.youtube.com/watch?v=mkgd9iOiICc">21-minute YouTube video</a> by
+ArjanCode.</p>
+</div>
+
+        
+<div style="width: 15%; padding-right: 10px; border-radius: 4px;"><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/tv_platypus.webp" alt="tv_platypus.webp" style="width: 100%;"></div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<p>With property-based testing, the guiding questions typically take the following
+form:</p>
+<ul>
+<li><em>For any valid instance of my optimization problem, does the solver return a
+feasible solution (or report infeasibility correctly)?</em></li>
+<li><em>For any valid instance of the nurse rostering problem, is there always
+sufficient staffing to cover every shift?</em></li>
+</ul>
+<p>The phrase “for any valid instance” is central: you must specify to Hypothesis
+how to generate inputs that satisfy schema invariants. Hypothesis then attempts
+to falsify your assumption by searching for counterexamples, often targeting
+edge cases. This approach <strong>complements unit tests</strong>: you still want a small set
+of clear, deterministic unit tests for well-understood components, while using
+property-based tests to explore a much wider space of inputs without bloating
+the test suite.</p>
+<p>Let us begin with a simple example of a property-based test to illustrate the
+basic concept. In this case, we test the built-in <code>sorted</code> function and verify
+three properties:</p>
+<pre><code class="language-python">from collections import Counter
+from hypothesis import given, strategies as st
+
+@given(st.lists(st.integers()))
+def test_sort_properties(xs):
+    sorted_xs = sorted(xs)
+
+    # Property 1: Sorting does not change the length
+    assert len(sorted_xs) == len(xs)
+
+    # Property 2: Sorted list is monotonically non-decreasing
+    for a, b in zip(sorted_xs, sorted_xs[1:]):
+        assert a &lt;= b
+
+    # Property 3: Sorting does not lose or duplicate elements
+    assert Counter(sorted_xs) == Counter(xs)
+</code></pre>
+<p>In this example, we verify that <em>for any list of integers</em>, applying <code>sorted</code>
+preserves the list length, produces a sequence in non-decreasing order, and
+returns a permutation of the input. Hypothesis automatically generates a wide
+variety of integer lists, runs the test against them, and shrinks any failures
+to the smallest counterexample.</p>
+<details>
+<summary>Here would be the inputs that hypothesis tested automatically:</summary>
+<ul>
+<li><code>[]</code></li>
+<li><code>[0]</code></li>
+<li><code>[26242, -1963]</code></li>
+<li><code>[-121]</code></li>
+<li><code>[8436]</code></li>
+<li><code>[15719]</code></li>
+<li><code>[-19093982987237563430026067407172463954]</code></li>
+<li><code>[-3922]</code></li>
+<li><code>[-3922, 1364]</code></li>
+<li><code>[-923437505601415702]</code></li>
+<li><code>[-923437505601415702, 1030000614]</code></li>
+<li><code>[-923437505601415702, -923437505601415702]</code></li>
+<li><code>[-28265]</code></li>
+<li><code>[-30093, -2983, -30440]</code></li>
+<li><code>[-30093, -30440, -30440]</code></li>
+<li><code>[-30093]</code></li>
+<li><code>[-40, 111940892136851798167905802830994768244, -28043, 7, 20215, 1370480367, 7446, -39]</code></li>
+<li><code>[-40, 111940892136851798167905802830994768244, -28043, 7, 20215, 1370480367, 20215, -39]</code></li>
+<li><code>[-40, 111940892136851798167905802830994768244, 111940892136851798167905802830994768244, 7, 20215, 1370480367, 20215, -39]</code></li>
+<li><code>[-40, 111940892136851798167905802830994768244, 111940892136851798167905802830994768244, 7, -39, 1370480367, 20215, -39]</code></li>
+<li><code>[-40, 111940892136851798167905802830994768244, 111940892136851798167905802830994768244, 7, 111940892136851798167905802830994768244, 1370480367, 20215, -39]</code></li>
+<li><code>[1370480367, 111940892136851798167905802830994768244, 111940892136851798167905802830994768244, 7, 111940892136851798167905802830994768244, 1370480367, 20215, -39]</code></li>
+<li><code>[1370480367, 1370480367, 111940892136851798167905802830994768244, 7, 111940892136851798167905802830994768244, 1370480367, 20215, -39]</code></li>
+<li><code>[8328, 6129]</code></li>
+<li><code>[8328]</code></li>
+<li><code>[-114, 12990, -114, 27, -16229, -19256, 928]</code></li>
+<li><code>[-114, 12990, -114, 27, -16229, -16229, 928]</code></li>
+<li><code>[-114, 12990, -114, 27, -16229, -114, 928]</code></li>
+<li><code>[-114, 12990, -114, -114, -16229, -114, 928]</code></li>
+<li><code>[-114, 12990, -114, -114, -16229, 928, 928]</code></li>
+<li><code>[-114, 12990, -114, -114, -16229, 928, -114]</code></li>
+<li><code>[-114, 12990, -114, -114, 928, 928, 928]</code></li>
+<li><code>[-7, -79, -1133414645]</code></li>
+<li><code>[-79, -79, -1133414645]</code></li>
+<li><code>[-79, -79, -79]</code></li>
+<li><code>[-1482, -30293, -23505, -7340]</code></li>
+<li><code>[-22323, 93]</code></li>
+<li><code>[-22323, -22323]</code></li>
+<li><code>[2353, 13157]</code></li>
+<li><code>[2353, 2353]</code></li>
+<li><code>[2353]</code></li>
+<li><code>[7714]</code></li>
+<li><code>[13297, -12682, -26, 2588, -5696, 18, 10030, 22]</code></li>
+<li><code>[13297, -12682, -26, 2588, -5696, 18, 22, 22]</code></li>
+<li><code>[13297, -12682, -26, 2588, -5696, 18]</code></li>
+<li><code>[13297, 2588, -26, 2588, -5696, 18]</code></li>
+<li><code>[13297, 2588, -26]</code></li>
+<li><code>[23480, -82, 46, 26111, 32207, -3830610785522322019, 63408623014671325114394083743435908480, 61, -20775, -1100012486, 0, -5724957629946085877, -1248, 64, 21, 13771, 721, 4, 81, -11615, -75, -31640, -15547, -5831, 2113]</code></li>
+<li><code>[23480, -82, 46, 26111, 32207, -3830610785522322019, 63408623014671325114394083743435908480, 61, -20775, -1100012486, 0, -5724957629946085877, -1248, 64, 21, 2113, 721, 4, 81, -11615, -75, -31640, -15547, -5831, 2113]</code></li>
+<li><code>[23480, -82, 46, 26111, 32207, -3830610785522322019, 63408623014671325114394083743435908480, 61, -20775, -1100012486, 0, -5724957629946085877, -1248, 64, 21]</code></li>
+<li><code>[23480, -82, 46, 26111, 32207, -3830610785522322019, 63408623014671325114394083743435908480, 61, -20775, -1100012486, 0, -5724957629946085877, -1248, 21, 21]</code></li>
+<li><code>[23480, -82, -1248, 26111, 32207, -3830610785522322019, 63408623014671325114394083743435908480, 61, -20775, -1100012486, 0, -5724957629946085877, -1248, 21, 21]</code></li>
+<li><code>[23480, -82, -1248, 26111, 32207, -3830610785522322019, 63408623014671325114394083743435908480, 61, -20775, -1100012486, 0, -5724957629946085877, -1248, 61, 21]</code></li>
+<li><code>[23480, -82, -1248, 26111, 63408623014671325114394083743435908480, -3830610785522322019, 63408623014671325114394083743435908480, 61, -20775, -1100012486, 0, -5724957629946085877, -1248, 61, 21]</code></li>
+<li><code>[-78711666441691544779522005139678058413, 9413, -28, -25429, 1138913225, 119, 15206, -14631, 13620, 22066, 73, -930]</code></li>
+<li><code>[-78711666441691544779522005139678058413, 22066, -28, -25429, 1138913225, 119, 15206, -14631, 13620, 22066, 73, -930]</code></li>
+<li><code>[-78711666441691544779522005139678058413, 22066, -28, 119, 1138913225, 119, 15206, -14631, 13620, 22066, 73, -930]</code></li>
+<li><code>[-78711666441691544779522005139678058413, 15206, -28, 119, 1138913225, 119, 15206, -14631, 13620, 22066, 73, -930]</code></li>
+<li><code>[119, 15206, -28, 119, 1138913225, 119, 15206, -14631, 13620, 22066, 73, -930]</code></li>
+<li><code>[119, 15206, -28, 73, 1138913225, 119, 15206, -14631, 13620, 22066, 73, -930]</code></li>
+<li><code>[119, 15206, -28, 73, 1138913225, 73, 15206, -14631, 13620, 22066, 73, -930]</code></li>
+<li><code>[-10367, -28534]</code></li>
+<li><code>[-10367, -10367]</code></li>
+<li><code>[-15, -97, 20993, 86, -3483807830384175452, 17981, 5590988155335024430, 21910677380750136143640822796681648827, -11734, 10, -23457]</code></li>
+<li><code>[-15, -97, 20993, 86, -3483807830384175452, 17981, 5590988155335024430, -11734, -11734, 10, -23457]</code></li>
+<li><code>[-15, -97, 20993, 86, -3483807830384175452, 17981, 5590988155335024430, -23457, -11734, 10, -23457]</code></li>
+<li><code>[-15, 10, 20993, 86, -3483807830384175452, 17981, 5590988155335024430, -23457, -11734, 10, -23457]</code></li>
+<li><code>[-15, 10, 20993, 86, -3483807830384175452, 17981, 5590988155335024430, -11734, -11734, 10, -23457]</code></li>
+<li><code>[-15, 10, 20993, 86, -3483807830384175452, 17981, 5590988155335024430, -11734, 17981, 10, -23457]</code></li>
+<li><code>[29141, -30, -5793, 102, -16130, -5, -9949, 676613804, -61, 12368]</code></li>
+<li><code>[29141, -30, -5793, 102, 676613804, -5, -9949, 676613804, -61, 12368]</code></li>
+<li><code>[-61, -30, -5793, 102, 676613804, -5, -9949, 676613804, -61, 12368]</code></li>
+<li><code>[-61, -9949, -5793, 102, 676613804, -5, -9949, 676613804, -61, 12368]</code></li>
+<li><code>[-61, -9949, 12368, 102, 676613804, -5, -9949, 676613804, -61, 12368]</code></li>
+<li><code>[-61, -9949, 12368, 102, 676613804, -5, -61, 676613804, -61, 12368]</code></li>
+<li><code>[105, -124, 29994, 4704, 23985, 5651302969633935431, -21152, 476047859, 23285, 7392, 12]</code></li>
+<li><code>[23285, -124, 29994, 4704, 23985, 5651302969633935431, -21152, 476047859, 23285, 7392, 12]</code></li>
+<li><code>[23285, -124, 29994, 4704, 5651302969633935431, 5651302969633935431, -21152, 476047859, 23285, 7392, 12]</code></li>
+<li><code>[23285, -124, 29994, 23285, 5651302969633935431, 5651302969633935431, -21152, 476047859, 23285, 7392, 12]</code></li>
+<li><code>[23285, -124, 29994, 23285, 7392, 5651302969633935431, -21152, 476047859, 23285, 7392, 12]</code></li>
+<li><code>[23285, -124, 29994, 7392, 7392, 5651302969633935431, -21152, 476047859, 23285, 7392, 12]</code></li>
+<li><code>[2105491908, 8597804526551328604, 7275042865703570734]</code></li>
+<li><code>[2105491908, 2105491908, 7275042865703570734]</code></li>
+<li><code>[2105491908, 7275042865703570734, 7275042865703570734]</code></li>
+<li><code>[7275042865703570734, 2105491908, 7275042865703570734]</code></li>
+<li><code>[2105491908, 2105491908, 2105491908]</code></li>
+<li><code>[29243, -1704064901, 29484]</code></li>
+<li><code>[29243, 29484, 29484]</code></li>
+<li><code>[29484, 29484, 29484]</code></li>
+<li><code>[-19703, -88, -6578, 121]</code></li>
+<li><code>[1070832594, 17504]</code></li>
+<li><code>[1070832594, 1070832594]</code></li>
+<li><code>[-69]</code></li>
+<li><code>[15301, 479652285201667946]</code></li>
+<li><code>[479652285201667946, 479652285201667946]</code></li>
+<li><code>[479652285201667946]</code></li>
+<li><code>[516195269, 10059, -61, -106, 6213, -83, -15699]</code></li>
+<li><code>[6213, 10059, -61, -106, 6213, -83, -15699]</code></li>
+<li><code>[6213, 10059, -61, -106, 6213, -83, -83]</code></li>
+<li><code>[6213, 10059, -61, -106, -83, -83, -83]</code></li>
+</ul>
+</details>
+<p>We now apply property-based testing to the nurse rostering problem. The central
+challenge is to define a strategy that generates valid instances of the problem.
+In particular, the generated instances must satisfy the data schema: unique
+UIDs; valid time intervals for shifts; and consistent references between nurses,
+shifts, and assignments. Because constructing instances that are always feasible
+is difficult, we instead check the following property: within a fixed time
+limit, the solver either returns a feasible solution that passes an independent
+validator or reports the instance as infeasible or unknown. This choice may miss
+false infeasibilities but suffices for this illustrative example.</p>
+<pre><code class="language-python">from datetime import datetime, timedelta
+from hypothesis import given, strategies as st
+from hypothesis.strategies import composite
+from nurserostering.data_schema import NurseRosteringInstance, Shift, Nurse
+from nurserostering.solver import NurseRosteringModel
+from nurserostering.validation import assert_solution_is_feasible
+
+
+# --- Helper strategies ---
+
+# A datetime in Jan 2025
+_dt_jan_2025 = st.datetimes(
+    min_value=datetime(2025, 1, 1, 0, 0, 0),
+    max_value=datetime(2025, 1, 31, 23, 59, 59),
+)
+
+@composite
+def shift_strategy(draw):
+    """
+    Build a Shift with end_time &gt; start_time.
+    """
+    name = draw(st.text(min_size=1, max_size=10))
+    start = draw(_dt_jan_2025)
+
+    # Duration between 4h and 12h
+    duration_hours = draw(st.integers(min_value=4, max_value=12))
+    end = start + timedelta(hours=duration_hours)
+
+    # Demand can be zero per schema (NonNegativeInt); keep small
+    demand = draw(st.integers(min_value=0, max_value=3))
+
+    # uid is auto-generated by schema default_factory
+    return Shift(
+        name=name,
+        start_time=start,
+        end_time=end,
+        demand=demand,
+    )
+
+def _subset_of_uids(shift_uids, max_size=5):
+    """
+    Produce a strategy for a set subset of the given shift_uids.
+    """
+    # sampled_from requires a sequence, not a set
+    return st.sets(
+        st.sampled_from(list(shift_uids)),
+        max_size=max_size,
+    )
+
+@composite
+def nurse_strategy(draw, shift_uids):
+    """
+    Build a Nurse whose preferred/blocked sets are subsets of the provided shift_uids.
+    """
+    name = draw(st.text(min_size=1, max_size=10))
+    staff = draw(st.booleans())
+    min_tbs = timedelta(hours=8)  # fixed, as in your original
+    pref_weight = draw(st.integers(min_value=0, max_value=5))  # NonNegativeInt
+
+    # Independent subsets; may overlap (schema does not forbid)
+    preferred = draw(_subset_of_uids(shift_uids, max_size=5))
+    blocked = draw(_subset_of_uids(shift_uids, max_size=5))
+
+    # uid is auto-generated by schema default_factory
+    return Nurse(
+        name=name,
+        preferred_shifts=preferred,
+        blocked_shifts=blocked,
+        staff=staff,
+        min_time_between_shifts=min_tbs,
+        preferred_shift_weight=pref_weight,
+    )
+
+@composite
+def instance_strategy(draw):
+    """
+    Build a NurseRosteringInstance that passes all schema validators:
+    - Unique nurse/shift UIDs (handled by defaults).
+    - Shifts sorted by start_time.
+    - Nurses' preference/blocked sets reference existing shift UIDs.
+    """
+    # Make and sort shifts by start_time
+    num_shifts = draw(st.integers(min_value=10, max_value=20))
+    shifts = [draw(shift_strategy()) for _ in range(num_shifts)]
+    shifts.sort(key=lambda s: s.start_time)
+
+    shift_uids = [s.uid for s in shifts]
+
+    # Build nurses referencing these shift_uids
+    num_nurses = draw(st.integers(min_value=5, max_value=10))
+    nurses = [draw(nurse_strategy(shift_uids)) for _ in range(num_nurses)]
+
+    staff_weight = draw(st.integers(min_value=0, max_value=5))
+
+    return NurseRosteringInstance(
+        nurses=nurses,
+        shifts=shifts,
+        staff_weight=staff_weight,
+    )
+
+
+# --- Property test ---
+
+@given(instance=instance_strategy())
+def test_solver_finds_feasible_solution(instance):
+    model = NurseRosteringModel(instance)
+    try:
+        solution = model.solve(max_time_in_seconds=10.0)
+        assert_solution_is_feasible(instance, solution)
+    except ValueError:
+        # If the model is infeasible, we accept that as a valid outcome.
+        # Ensuring that the input is feasible would be a little more complex.
+        pass
+</code></pre>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/book_platypus.webp" alt="book_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>See Richard Oberdieck’s
+<a href="https://github.com/RichardOberdieck/opti_test">example repository</a>, which
+demonstrates property-based testing for an optimization problem using
+Hypothesis. Consult the
+<a href="https://github.com/RichardOberdieck/opti_test/tree/main/docs">/docs</a>
+directory for additional textual explanation; note that the documentation is
+incomplete at present.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<h2 id="conclusion"><a class="header" href="#conclusion">Conclusion</a></h2>
+<p>In this chapter, we developed a complete nurse rostering solver using CP-SAT
+within a test-driven framework. The modular design enabled us to separate
+constraints from objectives, create targeted tests, and iterate with confidence.
+While this methodology is not always the fastest path to a working solution, it
+proves highly effective for problems that evolve over time.</p>
+<p>We also highlighted alternative approaches—such as tabular data representations
+and property-based testing—emphasizing that you should select the methods that
+best suit your specific context. The key takeaway is that software engineering
+principles can be successfully applied to optimization modeling, thereby
+enhancing both reliability and maintainability.</p>
+<table style="width: 100%; border: 2px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);">
+  
+<tr>
+    <td style="padding: 10px;">
+      
+<div style="display: flex; justify-content: space-between; align-items: center;">
+        
+<div style="width: 10%; "><img src="https://raw.githubusercontent.com/d-krupke/cpsat-primer/main/images/idea_platypus.webp" alt="idea_platypus.webp" style="width: 100%;"></div>
+
+        
+<div style="width: 90%;">
+<p>This chapter primarily emphasized correctness. However, once your solution is
+working correctly, you may discover that it does not scale sufficiently well.
+In the chapter <a href="benchmarking.html#08-benchmarking">Benchmarking your Model</a>, you will learn how
+to benchmark models to evaluate improvements in performance and scalability.
+The testing framework developed here helps maintain correctness during
+performance optimization. Frequently, enhancing efficiency involves slight
+modifications to the problem formulation—such as approximating non-linear
+elements with linear ones or relaxing constraints that can usually be repaired
+in postprocessing with minimal loss of solution quality. Adapting these
+changes may require adjustments to your tests, but typically you can reuse
+many of them.</p>
+</div>
+
+      </div>
+
+    </td>
+  </tr>
+
+</table>
+
+<hr>
+<p><em>The <strong>CP-SAT Primer</strong> is maintained by <a href="https://github.com/d-krupke">Dominik Krupke</a> at the <a href="https://www.ibr.cs.tu-bs.de/alg/index.html">Algorithms Division, TU Braunschweig</a>, and is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 license</a>. <a href="https://github.com/d-krupke/cpsat-primer/pulls">Contributions are welcome</a>.</em></p>
+<p><em>If you find the primer helpful, consider leaving a ⭐ on <a href="https://github.com/d-krupke/cpsat-primer">GitHub (750⭐)</a> or <a href="https://www.linkedin.com/in/dominik-krupke-9869b2241/">sharing your feedback/experience</a>. Your support helps improve and sustain this free resource.</em></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="coding_patterns.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="building_an_optimization_api.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="coding_patterns.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="building_an_optimization_api.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
