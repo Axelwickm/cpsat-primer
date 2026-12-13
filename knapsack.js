@@ -59,7 +59,7 @@ function initPage() {
         .filter(line => /^(weights|values|capacity) = /.test(line));
     const inputs = assignments.map(line => `const ${line};`).join("\n");
 
-    const source = `import { CpModel, CpSolver, weightedSum } from "${solverUrl}";
+    const source = `import { CpModel, CpSolver, weightedSum } from "${solverUrl}";  // npm install or-tools-wasm
 
 // Specifying the input
 ${inputs}
