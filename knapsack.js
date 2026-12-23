@@ -1,3 +1,5 @@
+import { sampleLog } from "./knapsack-log.js";
+
 const maxTableItems = 10_000;
 const rowLimit = 100;
 const solverUrl = "https://unpkg.com/or-tools-wasm@2.2.1/cp-sat";
@@ -92,7 +94,7 @@ console.log("Total packed value:", solver.objectiveValue.toFixed(1));`;
         output.classList.toggle("expanded", expanded);
         logToggle.setAttribute("aria-expanded", String(expanded));
         logToggle.textContent = expanded ? "Hide Log" : "Full Log";
-        output.scrollTop = expanded ? 0 : output.scrollHeight;
+        output.scrollTop = expanded && !output.hasAttribute("aria-busy") ? 0 : output.scrollHeight;
     }
     logToggle.onclick = () => expandLog(!output.classList.contains("expanded"));
     output.ontransitionend = () => {
@@ -101,10 +103,11 @@ console.log("Total packed value:", solver.objectiveValue.toFixed(1));`;
     output.tabIndex = 0;
     output.title = "Live solve time excludes the download and one-time solver warm-up.";
     output.setAttribute("role", "status");
-    const sample = output.textContent.trimEnd() + "\nSolve time: 0.01 seconds";
-
+    const sample = output.textContent.trimEnd() + "\nSolve time: 0.009 seconds";
     const optimum = JSON.parse(sample.match(/\[.*\]/)[0]);
-
+    const sampleDetails = document.createElement("span");
+    sampleDetails.className = "sample-log";
+    sampleDetails.textContent = `${sampleLog}\n\n`;
 
     function currentCode() {
         return panel.hidden ? source : editor.value;
@@ -137,15 +140,16 @@ console.log("Total packed value:", solver.objectiveValue.toFixed(1));`;
     function preview() {
         const code = currentCode();
         const original = code === source;
-        logToggle.hidden = true;
-        expandLog(false);
-        output.style.removeProperty("--result-height");
-        output.textContent = original ? sample : "Select Solve to run the edited model.";
         const data = readInputs(code);
-        if (original) data.selection = optimum;
+        if (original) {
+            data.selection = optimum;
+            output.replaceChildren(sampleDetails, sample);
+            output.scrollTop = 0;
+        } else {
+            output.textContent = "Select Solve to run the edited model.";
+        }
         packing.preview(data, canEditInputs());
     }
-    preview();
 
     function editInputs(data) {
         const code = currentCode();
@@ -171,41 +175,34 @@ console.log("Total packed value:", solver.objectiveValue.toFixed(1));`;
         }
     }
 
+    function appendOutput(parent, content) {
+        // Follow the live output unless the reader has scrolled back.
+        const follow = output.scrollHeight - output.clientHeight - output.scrollTop < 2;
+        parent.append(content);
+        if (follow) output.scrollTop = output.scrollHeight;
+    }
+
     async function run() {
         const code = currentCode();
-        // Keep the result box in place while the worker runs, even for wrapped lines.
-        logToggle.disabled = true;
-        output.style.setProperty("--result-height", output.getBoundingClientRect().height + "px");
         const log = document.createElement("span");
         log.setAttribute("aria-live", "off");
-        output.replaceChildren(log);
+        const summary = document.createElement("span");
+        summary.className = "solver-summary";
         output.setAttribute("aria-busy", "true");
+        output.replaceChildren(log);
         setBusy(true);
         try {
             const result = await runner.run(code, phase => {
                 download.textContent = phase === "download" ? "Downloading solver..."
                     : phase === "warmup" ? "Warming up solver..." : "Solving…";
-            }, message => {
-                log.append(message + "\n");
-                output.scrollTop = output.scrollHeight;
-            });
-            output.textContent = result.message;
+            }, message => appendOutput(log, message + "\n"));
+            summary.textContent = result.message;
             packing.showSolution(result.instance, canEditInputs() && Boolean(readInputs(code)));
         } catch (error) {
-            output.textContent = error.message;
+            summary.textContent = error.message;
             packing.preview(readInputs(code), canEditInputs());
         } finally {
-            // Size the viewport to the result alone, then restore the log above it.
-            const expanded = output.classList.contains("expanded");
-            output.classList.remove("expanded");
-            logToggle.disabled = false;
-            logToggle.hidden = !log.hasChildNodes();
-            output.style.removeProperty("--result-height");
-            if (log.hasChildNodes()) {
-                output.style.setProperty("--result-height", output.getBoundingClientRect().height + "px");
-                output.prepend(log, "\n");
-                expandLog(expanded);
-            }
+            appendOutput(output, summary);
             output.removeAttribute("aria-busy");
             download.textContent = "";
             setBusy(false);
@@ -215,6 +212,7 @@ console.log("Total packed value:", solver.objectiveValue.toFixed(1));`;
     example.classList.add("knapsack-static");
     result.classList.add("knapsack-static");
     demo.hidden = false;
+    preview();
 }
 
 // Preview literal assignments without executing user code on the page.
@@ -282,7 +280,7 @@ function createPackingDemo(card, edit) {
       <section class="solver-panel" aria-label="Solver output">
         <div class="pack-actions">
           <small class="download" role="status"></small>
-          <button class="log-toggle" aria-controls="knapsack-output" aria-expanded="false" hidden>Full Log</button>
+          <button class="log-toggle" aria-controls="knapsack-output" aria-expanded="false">Full Log</button>
           <button class="solve">Solve</button>
         </div>
       </section>

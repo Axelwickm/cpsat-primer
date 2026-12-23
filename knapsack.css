@@ -37,24 +37,31 @@
 #knapsack .languages button:hover, #packing .playground-toggle:hover {
     text-decoration: underline;
 }
+#knapsack pre > code.solver-output {
+    line-height: 1.8rem;
+}
 #knapsack .solver-output {
-    max-height: var(--result-height, 24rem);
+    --compact-height: calc(4lh + 2rem);
+    min-height: var(--compact-height);
+    max-height: var(--compact-height);
     box-sizing: border-box;
     white-space: pre-wrap;
     overflow: auto;
     scrollbar-gutter: stable;
 }
-#knapsack .solver-output.expanded {
-    max-height: min(75vh, 80rem);
+@container (max-width: 580px) {
+    #knapsack .solver-output { --compact-height: calc(6lh + 2rem); }
+    #packing .solver-panel .pack-actions { gap: .5em; }
+    #packing .download { font-size: 1.2rem; line-height: 1.3; }
 }
-#knapsack .solver-output[aria-busy] {
-    height: var(--result-height);
-    overflow: hidden;
+#knapsack .solver-output:not(.expanded) .sample-log { display: none; }
+#knapsack .solver-output.expanded { max-height: min(75vh, 80rem); }
+#knapsack .solver-summary {
+    display: block;
+    min-height: calc(var(--compact-height) - 2rem);
 }
 @media (prefers-reduced-motion: no-preference) {
-    #knapsack .solver-output:not([aria-busy]):has(> span) {
-        transition: max-height 260ms ease-in-out;
-    }
+    #knapsack .solver-output { transition: max-height 260ms ease-in-out; }
 }
 
 /* Both tabs use mdBook's pre > code styling. Match the editable overlay to it. */
